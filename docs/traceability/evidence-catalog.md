@@ -14,5 +14,6 @@
 | EV-010 | threat validation | `docs/validation/threat-model-validation.md` | OWASP, ameaças e riscos | quatro categorias, não certificação |
 | EV-011 | suíte unitária | `python -m unittest discover -s evals/tests -q` → 35/35 | contratos do executor/gate | não substitui homologação externa |
 | EV-012 | ambiente | `docker compose ps`, `/health` | disponibilidade local | ambiente simulado |
+| EV-013 | homologação independente | `docs/validation/clean-clone-homologation.md`, clone `vereda-rh-homologacao-34` | Passo 34, cenário A e regressões históricas | cenário D integral pendente por duração operacional |
 
 Nenhuma evidência contém credencial, trace bruto ou dado pessoal publicado.

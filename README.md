@@ -166,6 +166,7 @@ O candidato está na branch `main`. A tag `v1-baseline` permanece em `5438a09690
 - [Validação documental do Passo 32](docs/validation/final-documentation-validation.md)
 - [Validação do threat model](docs/validation/threat-model-validation.md)
 - [Validação dos ADRs](docs/validation/adr-validation.md)
+- [Homologação independente em clone limpo](docs/validation/clean-clone-homologation.md)
 - [Homologação remota do CI](docs/validation/pass28-remote-ci.md)
 - [Matriz de requisitos](docs/planning/requirements-matrix.md)
 - [Critérios de aceite](docs/planning/acceptance-criteria.md)
