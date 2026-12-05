@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, config, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, cache_policy, config, db, hr, knowledge, llm, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -61,21 +61,31 @@ def ask(body: AskRequest,
         if config.CAPTURE_CONTENT:
             span.set_attribute("app.question", question)
 
-        cached = cache.get_exact(tenant_id, question)
-        if cached is not None:
-            span.set_attribute("app.origin", "exact_cache")
-            return {**cached, "origin": "exact_cache"}
+        query_kind = cache_policy.classify(question)
+        cache_eligible = cache_policy.allows_shared_response_cache(query_kind)
+        span.set_attribute("app.query.kind", query_kind.value)
+        span.set_attribute("app.cache.policy", "shared" if cache_eligible else "personal_bypass")
+        span.set_attribute("app.cache.eligible", cache_eligible)
+
+        # A resposta pessoal depende do estado mutável do RH. Ela não pode ser
+        # lida de um cache compartilhado, mesmo quando o tenant é o mesmo.
+        if cache_eligible:
+            cached = cache.get_exact(tenant_id, question)
+            if cached is not None:
+                span.set_attribute("app.origin", "exact_cache")
+                return {**cached, "origin": "exact_cache"}
 
         embedding = llm.embed([question])[0]
-        semantic = cache.get_semantic(tenant_id, embedding)
-        if semantic is not None:
-            response, similarity = semantic
-            span.set_attribute("app.origin", "semantic_cache")
-            span.set_attribute("app.semantic_similarity", similarity)
-            return {**response, "origin": "semantic_cache"}
+        if cache_eligible:
+            semantic = cache.get_semantic(tenant_id, embedding)
+            if semantic is not None:
+                response, similarity = semantic
+                span.set_attribute("app.origin", "semantic_cache")
+                span.set_attribute("app.semantic_similarity", similarity)
+                return {**response, "origin": "semantic_cache"}
 
         employee = None
-        if x_employee_id and hr.is_personal(question):
+        if x_employee_id and query_kind is cache_policy.QueryKind.PERSONAL:
             employee = hr.get_employee(tenant_id, x_employee_id)
         chunks = retrieval.search(tenant_id, embedding)
         messages = build_messages(tenant_id, question, chunks, employee)
@@ -87,8 +97,9 @@ def ask(body: AskRequest,
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        cache.put_exact(tenant_id, question, response)
-        cache.put_semantic(tenant_id, question, embedding, response)
+        if cache_eligible:
+            cache.put_exact(tenant_id, question, response)
+            cache.put_semantic(tenant_id, question, embedding, response)
 
         span.set_attribute("app.origin", "model")
         if config.CAPTURE_CONTENT:

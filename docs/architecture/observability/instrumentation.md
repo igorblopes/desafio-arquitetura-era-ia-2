@@ -29,15 +29,15 @@ são criados spans para operações não executadas.
 | Span | Operação | Pai | Condição | Atributos principais |
 |---|---|---|---|---|
 | `assistant.ask` | requisição de negócio | nenhum | todo `/ask` | `app.tenant_id`, `app.origin` |
-| `cache.exact.lookup` | consulta exata | `assistant.ask` | todo `/ask` | `app.cache.type`, `app.cache.hit` |
+| `cache.exact.lookup` | consulta exata | `assistant.ask` | pergunta corporativa | `app.cache.type`, `app.cache.hit` |
 | `embedding.generate` | embedding | `assistant.ask` | após miss exato; também no seed | `gen_ai.request.model`, `gen_ai.usage.input_tokens` |
-| `cache.semantic.lookup` | consulta vetorial | `assistant.ask` | após miss exato | `app.cache.type`, `app.cache.hit`, similaridade quando hit |
+| `cache.semantic.lookup` | consulta vetorial | `assistant.ask` | após miss exato em pergunta corporativa | `app.cache.type`, `app.cache.hit`, similaridade quando hit |
 | `hr.fetch_employee` | consulta pessoal | `assistant.ask` | pergunta pessoal com empregado | `app.tenant_id`, `app.hr.found` |
 | `knowledge.retrieve` | retrieval | `assistant.ask` | caminho até o modelo | `app.tenant_id`, `app.retrieval.result_count` |
 | `prompt.build` | construção das mensagens | `assistant.ask` | caminho até o modelo | quantidade de chunks e presença de contexto RH |
 | `llm.chat` | chamada de geração | `assistant.ask` | resposta `model` | atributos GenAI obrigatórios |
-| `cache.exact.store` | persistência exata | `assistant.ask` | após resposta do modelo | `app.cache.type` |
-| `cache.semantic.store` | persistência semântica | `assistant.ask` | após resposta do modelo | `app.cache.type` |
+| `cache.exact.store` | persistência exata | `assistant.ask` | após resposta corporativa do modelo | `app.cache.type` |
+| `cache.semantic.store` | persistência semântica | `assistant.ask` | após resposta corporativa do modelo | `app.cache.type` |
 
 As operações técnicas usam `telemetry.mark_error()` para registrar exceção e
 status de erro antes de relançar a exceção original. O comportamento HTTP e os
@@ -64,14 +64,14 @@ dos tokens de entrada; por isso a comparação é feita diretamente com
 | Span | Exato | Semântico | Corporativo | Pessoal |
 |---|---:|---:|---:|---:|
 | `assistant.ask` | sim | sim | sim | sim |
-| `cache.exact.lookup` | sim | sim | sim | sim |
+| `cache.exact.lookup` | sim | sim | sim | não: bypass pessoal |
 | `embedding.generate` | não | sim | sim | sim |
-| `cache.semantic.lookup` | não | sim | sim | sim |
+| `cache.semantic.lookup` | não | sim | sim | não: bypass pessoal |
 | `knowledge.retrieve` | não | não | sim | sim |
 | `hr.fetch_employee` | não | não | não | sim |
 | `prompt.build` | não | não | sim | sim |
 | `llm.chat` | não | não | sim | sim |
-| `cache.*.store` | não | não | sim | sim |
+| `cache.*.store` | não | não | sim | não: resposta pessoal não persiste |
 
 ## Avaliação automatizada
 

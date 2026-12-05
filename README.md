@@ -122,6 +122,8 @@ O fluxo do `/ask` é: cache exato; se falhar, embedding da pergunta e cache sem�
 
 Os caches de resposta são isolados por tenant e documentados em
 [`docs/architecture/cache-tenant-isolation.md`](docs/architecture/cache-tenant-isolation.md).
+A política de elegibilidade para respostas pessoais está em
+[`docs/architecture/cache-eligibility.md`](docs/architecture/cache-eligibility.md).
 
 ### O contrato do assistente
 

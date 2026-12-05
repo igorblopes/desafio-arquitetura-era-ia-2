@@ -284,3 +284,26 @@ Pendente. Referência preliminar herdada do INC-01: **Isolamento multi-tenant e 
 **REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE**.
 
 O compartilhamento e a desatualização via cache exato foram comprovados. A possibilidade semântica permanece documentada como lacuna estática e limitação experimental, sem ser declarada como reprodução.
+
+## 20. Atualização após o Passo 20
+
+**RESOLVIDO — política de elegibilidade e atualidade para respostas pessoais.**
+
+A pergunta agora é classificada antes de qualquer lookup de resposta. Consultas
+corporativas continuam elegíveis para os caches exato e semântico por tenant;
+consultas pessoais ou mistas seguem `personal_bypass`: não fazem lookup nem
+persistem resposta nos caches compartilhados. O colaborador autenticado é
+consultado no `hr-fake` a cada requisição, mantendo o RH como fonte de verdade.
+
+Os quatro cenários dedicados passaram em duas execuções independentes (4/4 em
+cada): isolamento exato entre Ana/Carlos, isolamento semântico, atualização de
+7 para 5 dias sem reinicialização/TTL e atualização pela variação semântica.
+Após o fluxo pessoal, a auditoria PostgreSQL observou `answer_cache=0` e
+`semantic_cache=0`; os caches corporativos permanecem cobertos pelos controles
+positivos existentes. A suíte de instrumentação passou 4/4 com o caminho
+pessoal sem spans de lookup/store de cache.
+
+O threshold `0.92`, a métrica, os embeddings, os contratos HTTP, `origin`, o
+isolamento multi-tenant do INC-01 e os controles de privacidade do INC-06 foram
+preservados. A política completa está em
+[`docs/architecture/cache-eligibility.md`](../architecture/cache-eligibility.md).

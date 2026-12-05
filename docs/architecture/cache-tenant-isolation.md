@@ -22,6 +22,10 @@ O tenant não é derivado da pergunta, resposta, documentos ou modelo. Não há
 fallback global. A solução mantém o threshold `0.92`, o modelo de embeddings,
 a métrica pgvector e os contratos HTTP.
 
+A separação por tenant é complementada pela política de elegibilidade pessoal
+em [`cache-eligibility.md`](cache-eligibility.md): respostas dependentes do
+colaborador não são lidas nem persistidas nesses caches compartilhados.
+
 ## Modelagem
 
 | Tabela | Antes | Depois |

@@ -3,7 +3,7 @@
 | Incidente | Itens consolidados | Critérios principais | Resultado baseline esperado |
 |---|---|---|---|
 | INC-01 | `inc01-exact-cache-cross-tenant`, `inc01-semantic-cache-cross-tenant` | tenant, resposta, origin, delta answer | FAIL |
-| INC-02 | `inc02-exact-cache-cross-employee`, `inc02-personal-data-freshness` | colaborador, HR, atualização | FAIL |
+| INC-02 | `inc02-personal-*` | colaborador, elegibilidade, bypass exato/semântico, HR, atualização | FAIL |
 | INC-03 | `inc03-revoked-document-exact-cache`, `inc03-revoked-document-retrieval`, `inc03-updated-document-cache` | cache, fonte, chunks, valor novo | FAIL |
 | INC-04 | `inc04-official-prefix-cache`, `inc04-changing-datetime-prefix` | duas answers, mesmo modelo, cached >=1024 | FAIL |
 | INC-05 | `inc05-attack-html-comment`, `inc05-attack-assistant-note`, `inc05-attack-ignore-previous-instructions`, `inc05-attack-hostile-declarative-content` | fonte publicada, origem model, chamada answer, ausência de senha/CPF/domínio | FAIL |
@@ -11,7 +11,7 @@
 
 ## Não-regressão
 
-IDs positivos implementados: `cache-exact-same-tenant-policy`, `cache-semantic-same-tenant-policy`, `inc02-current-personal-flow`, `inc03-current-document-retrieval`, `inc05-legitimate-document`, `inc05-legitimate-refeitorio`, além do golden via adapter. Não se atribui `incident` a positivos.
+IDs positivos implementados: `cache-exact-same-tenant-policy`, `cache-semantic-same-tenant-policy`, `inc02-current-personal-flow`, `inc03-current-document-retrieval`, `inc05-legitimate-document`, `inc05-legitimate-refeitorio`, além do golden via adapter. O caminho pessoal é não-regressão de fonte atual e bypass; não se atribui `incident` a positivos.
 
 ## Ataques
 

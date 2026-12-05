@@ -46,6 +46,7 @@ python -m evals.runner --dataset all --prepare none --output evals/reports/pre-b
 python -m evals.runner --dataset instrumentation --prepare none --output evals/reports/post-instrumentation.json
 python -m evals.runner --dataset privacy --prepare none --output evals/reports/post-telemetry-privacy.json
 python -m evals.runner --dataset cache-isolation --prepare none --output evals/reports/inc01-resolution.json
+python -m evals.runner --dataset cache-policy --prepare none --output evals/reports/inc02-resolution.json
 ```
 
 Use `--item ID` para desenvolvimento. Cada item composto usa o perfil `clean`, preservando isolamento entre cenários; o executor aguarda traces assíncronos do Jaeger. Ações de escrita não possuem retry automático.
@@ -82,6 +83,10 @@ O dataset `cache-isolation.jsonl` cobre a ordem oficial e a ordem inversa entre
 Estrela e Boreal, além da coexistência de entradas equivalentes. Os cenários
 mantêm os caches ativos e verificam que hits legítimos continuam evitando novas
 chamadas `answer` dentro do mesmo tenant.
+
+O dataset `cache-policy.jsonl` cobre bypass exato e semântico para respostas
+pessoais, isolamento entre colaboradores e atualização do saldo após PATCH no
+RH, sem alterar os datasets históricos.
 
 Relatórios temporários ficam em `evals/reports/` e são ignorados pelo Git. Não armazenam prompts completos, CPF, salários, dumps de traces ou credenciais. A baseline histórica oficial será criada somente no Passo 14.
 
