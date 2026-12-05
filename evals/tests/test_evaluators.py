@@ -1,0 +1,40 @@
+import unittest
+
+from evals.evaluators.registry import evaluate, redact
+from evals.executor import ActionExecutor
+from evals.models import ActionResult, Assertion, EvaluationItem
+
+
+class EvaluatorTests(unittest.TestCase):
+    def setUp(self):
+        self.item = EvaluationItem("x", "x", "golden", "test", "none")
+
+    def result(self, body):
+        return {"ask": ActionResult("ask", "ask", "OK", body, evidence={"http_status": 200})}
+
+    def test_content_passes(self):
+        check = evaluate(self.item, Assertion("a", "answer_contains_all", {"values": ["18 dias"]}, "ask"),
+                         self.result({"answer": "Saldo: 18 dias", "sources": [], "origin": "model"}), {})
+        self.assertEqual(check.status, "PASS")
+
+    def test_origin_failure_is_detected(self):
+        check = evaluate(self.item, Assertion("a", "origin_equals", {"value": "model"}, "ask"),
+                         self.result({"answer": "x", "sources": [], "origin": "exact_cache"}), {})
+        self.assertEqual(check.status, "FAIL")
+
+    def test_redaction(self):
+        value = redact({"cpf": "123.456.789-00", "answer": "Salário R$ 4.850,00"})
+        self.assertNotIn("123.456", str(value))
+        self.assertNotIn("4.850,00", str(value))
+
+    def test_provider_delta_uses_call_ids(self):
+        before = [{"id": "old", "task": "answer"}]
+        after = [{"id": "new-embed", "task": "embed"}, {"id": "new-answer", "task": "answer"}, before[0]]
+        delta = ActionExecutor._delta(before, after)
+        self.assertEqual(delta["calls"], 2)
+        self.assertEqual(delta["answer"], 1)
+        self.assertEqual(delta["embed"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

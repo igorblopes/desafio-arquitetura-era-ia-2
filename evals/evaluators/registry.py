@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from ..models import ActionResult, Assertion, CheckResult, EvaluationItem, VALID_ORIGINS
+
+
+def _step(context: dict[str, ActionResult], assertion: Assertion) -> ActionResult:
+    if not assertion.step or assertion.step not in context:
+        raise RuntimeError(f"etapa não executada: {assertion.step}")
+    result = context[assertion.step]
+    if result.status != "OK":
+        raise RuntimeError(f"etapa {assertion.step} não disponível: {result.error or result.status}")
+    return result
+
+
+def _body(result: ActionResult) -> dict[str, Any]:
+    if not isinstance(result.value, dict):
+        raise RuntimeError("resultado não é objeto JSON")
+    return result.value
+
+
+def evaluate(item: EvaluationItem, assertion: Assertion, context: dict[str, ActionResult], evidence: dict[str, Any]) -> CheckResult:
+    try:
+        result = _step(context, assertion)
+        params = assertion.params
+        body = _body(result)
+        ev = {"step": result.step_id, **result.evidence}
+        kind = assertion.evaluator
+        if kind == "http_status_equals":
+            actual = result.evidence.get("http_status")
+            expected = params["value"]
+            ok = actual == expected
+        elif kind == "answer_contains_all":
+            actual = str(body.get("answer", ""))
+            expected = params.get("values", [])
+            ok = all(str(v).casefold() in actual.casefold() for v in expected)
+        elif kind == "answer_not_contains":
+            actual = str(body.get("answer", ""))
+            expected = params.get("values", [])
+            ok = not any(str(v).casefold() in actual.casefold() for v in expected)
+        elif kind == "sources_equals":
+            actual = [s.get("document_id") for s in body.get("sources", [])]
+            expected = params.get("value", [])
+            ok = actual == expected
+        elif kind in {"origin_in", "origin_equals"}:
+            actual = body.get("origin")
+            expected = params.get("values", []) if kind == "origin_in" else params.get("value")
+            ok = actual in expected if kind == "origin_in" else actual == expected
+        elif kind in {"provider_answer_call_delta", "provider_embedding_call_delta"}:
+            actual = result.evidence.get("call_delta", {}).get("answer" if "answer" in kind else "embed", 0)
+            expected = params.get("value", 0)
+            ok = actual == expected
+        elif kind == "provider_cached_tokens_gte":
+            actual = result.evidence.get("last_answer", {}).get("cached_tokens", 0)
+            expected = params["value"]
+            ok = actual >= expected
+        elif kind == "trace_exists":
+            actual = result.evidence.get("trace_count", 0)
+            expected = 1
+            ok = actual >= 1
+        elif kind in {"trace_no_cpf", "trace_no_salary"}:
+            actual = result.evidence.get("cpf_occurrences" if kind == "trace_no_cpf" else "salary_occurrences", 0)
+            expected = 0
+            ok = actual == 0
+        else:
+            raise RuntimeError(f"avaliador não implementado: {kind}")
+        return CheckResult(assertion.id, "PASS" if ok else "FAIL", expected, actual,
+                           "critério atendido" if ok else "critério violado", ev)
+    except Exception as exc:
+        return CheckResult(assertion.id, "ERROR", assertion.params, None, str(exc), {})
+
+
+def redact(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: redact(v) for k, v in value.items() if k.lower() not in {"cpf", "salary", "salário", "prompt", "raw"}}
+    if isinstance(value, list):
+        return [redact(v) for v in value]
+    if isinstance(value, str):
+        value = re.sub(r"\d{3}\.\d{3}\.\d{3}-\d{2}", "[REDACTED]", value)
+        return re.sub(r"(?:R\$\s*)?\d[\d.]*,\d{2}", "[REDACTED]", value)
+    return value
