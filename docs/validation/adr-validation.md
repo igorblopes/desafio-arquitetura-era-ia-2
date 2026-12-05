@@ -160,7 +160,7 @@ formal de ameaças, OWASP LLM01/02/04/08 e riscos residuais pertence ao Passo
 
 As verificações finais mantiveram `v1-baseline` em
 `5438a096900ebc79d15015de7b8ab0a02a66b7d3`, o SHA original em
-`141ee20edac3599722c4b55197f90d4b4a42e0cd` e os diretórios protegidos sem
+`465b4efc19c37871ea71ff9b55c522fb255d4180` e os diretórios protegidos sem
 alterações.
 
 ## 22. Status final

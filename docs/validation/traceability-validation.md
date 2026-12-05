@@ -9,7 +9,7 @@ continuam sendo as fontes primárias de seus próprios fatos.
 
 ## 2. Fontes oficiais e versão analisada
 
-- README original: commit `141ee20edac3599722c4b55197f90d4b4a42e0cd`.
+- README original: commit `465b4efc19c37871ea71ff9b55c522fb255d4180`.
 - Candidato analisado: `1778718b650c98f3f6102033a47b88049576a039`.
 - Tag histórica: `v1-baseline` → `5438a096900ebc79d15015de7b8ab0a02a66b7d3`.
 - Baseline SHA-256 canônico, calculado sobre o blob Git: `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156`.

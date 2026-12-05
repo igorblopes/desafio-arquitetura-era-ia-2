@@ -12,8 +12,9 @@
 | EV-008 | CI negativo | [run 47541713274](https://github.com/igorblopes/desafio-arquitetura-era-ia-2/actions/runs/47541713274), SHA `ef4a3b7` | rejeição causal INC-01 | branch experimental não é estado atual |
 | EV-009 | ADR validation | `docs/validation/adr-validation.md` | ADRs e níveis | valida documentação/links |
 | EV-010 | threat validation | `docs/validation/threat-model-validation.md` | OWASP, ameaças e riscos | quatro categorias, não certificação |
-| EV-011 | suíte unitária | `python -m unittest discover -s evals/tests -q` → 35/35 | contratos do executor/gate | não substitui homologação externa |
+| EV-011 | suíte unitária | `python -m unittest discover -s evals/tests -q` → 39/39 na revalidação; 35/35 historicamente | contratos do executor/gate e readiness | não substitui homologação externa |
 | EV-012 | ambiente | `docker compose ps`, `/health` | disponibilidade local | ambiente simulado |
-| EV-013 | homologação independente | `docs/validation/clean-clone-homologation.md`, clone `vereda-rh-homologacao-34` | Passo 34, cenário A e regressões históricas | cenário D integral pendente por duração operacional |
+| EV-013 | homologação independente histórica | `docs/validation/clean-clone-homologation.md`, clone `vereda-rh-homologacao` | Passo 34, cenário A e regressões históricas | limitações preservadas; complemento EV-014 |
+| EV-014 | revalidação integral do gate | [campanha complementar](../validation/gate-revalidation.md), SHA `657831d`, JSONs seguros versionados | cenários A/B/C/D; readiness, integridade e causalidade | CI da publicação documental informado na entrega |
 
 Nenhuma evidência contém credencial, trace bruto ou dado pessoal publicado.

@@ -4,7 +4,7 @@
 
 - Candidato final: `3e219b4b4d6b5745b607d6c7666fc0da31b5e32b`.
 - Baseline `v1-baseline`: `5438a096900ebc79d15015de7b8ab0a02a66b7d3`.
-- Commit original da aplicação: `141ee20edac3599722c4b55197f90d4b4a42e0cd`.
+- Commit original da aplicação: `465b4efc19c37871ea71ff9b55c522fb255d4180`.
 - Baseline, golden dataset e diretórios protegidos permaneceram sem alteração.
 
 ## Controle positivo

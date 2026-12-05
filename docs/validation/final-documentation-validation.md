@@ -4,7 +4,7 @@
 
 O Passo 32 consolida a documentação da Entrega 6 sem alterar a aplicação,
 datasets históricos ou serviços protegidos. Foram consultados o README original
-no commit `141ee20edac3599729722c4b55197f90d4b4a42e0cd`, o planejamento,
+no commit `465b4efc19c37871ea71ff9b55c522fb255d4180`, o planejamento,
 arquitetura, incidentes, ADRs, threat model, rastreabilidade, `evals/`,
 `compose.yaml`, `.env.example` e o workflow do CI.
 

@@ -109,6 +109,14 @@ python -m evals.gate --root . --environment production
 
 O executor retorna `0` sem falhas, `2` para `FAIL` funcional e `3` para `ERROR`/configuração inválida. O gate compara IDs com `evals/baselines/v1-baseline.json`, reprova regressões históricas, incidentes, ataques, itens novos que não passam, erros de avaliador e baseline inválida. O relatório é `evals/reports/quality-gate.json`.
 
+O gate retorna `0` para aprovação, `1` para reprovação funcional e `2` para erro
+operacional. Ele verifica `/health` pela borda antes de qualquer preparação:
+com `app` parado, registra `ERROR` e mantém o serviço parado. O padrão
+`--prepare none` omite a preparação global; os perfis de isolamento por item
+continuam ativos após essa verificação. `--prepare clean` também exige readiness
+antes de recriar o ambiente. Cada falha mostra ID, estado na baseline, estado
+atual e asserções com valores esperados/observados.
+
 Datasets: `golden`, `regressions`, `non-regression`, `attacks`, `instrumentation`, `privacy`, `cache-isolation`, `cache-policy` e `knowledge-consistency`. Consulte [evals/README.md](evals/README.md), [quality gate](docs/architecture/evaluation/quality-gate.md) e [ADR-0007](docs/adr/0007-quality-gate.md).
 
 ## Incidentes e correções
@@ -159,7 +167,7 @@ Para investigar uma resposta, compare `answer`, `origin`, `sources`, chamadas do
 
 O projeto não comprova autenticação real, ACL/retenção do Jaeger, permission-aware vector store, resistência a toda prompt injection, branch protection ou segurança universal. Consulte [gaps e pendências](docs/traceability/gaps-and-pending-items.md) e o [threat model](docs/threat-model.md).
 
-O candidato está na branch `main`. A tag `v1-baseline` permanece em `5438a096900ebc79d15015de7b8ab0a02a66b7d3`; a baseline tem SHA-256 canônico `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156`. O Passo 32 altera documentação, sem alterar `provider-fake/`, `hr-fake/`, `edge/`, `incidents/`, `app/knowledge_base/`, a baseline ou a aplicação histórica.
+O candidato está na branch `main`. O commit original é `465b4efc19c37871ea71ff9b55c522fb255d4180`. A tag anotada `v1-baseline` permanece em `5438a096900ebc79d15015de7b8ab0a02a66b7d3` e referencia o commit `141ee20edac3599722c4b55197f90d4b4a42e0cd`; a baseline tem SHA-256 canônico `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156`. As correções do gate preservam os serviços protegidos, o golden, as fixtures e a baseline histórica. Consulte a [revalidação complementar](docs/validation/gate-revalidation.md).
 
 ## Governança e referências
 

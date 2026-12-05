@@ -1,5 +1,11 @@
 # Homologação em clone completamente novo — Passo 34
 
+> Complemento posterior: a [revalidação integral do gate](gate-revalidation.md)
+> no commit `657831d` concluiu A/B/C/D e encerrou `HOM-FAIL-001`. Os resultados
+> abaixo permanecem como registro histórico do que foi executado no Passo 34.
+> A aprovação atual se fundamenta nas evidências complementares, sem dispensar
+> qualquer cenário obrigatório.
+
 ## 1. Resumo executivo
 
 A homologação foi executada em clone independente do fork público:
@@ -24,7 +30,7 @@ aprovação artificial.
 | Fork | `https://github.com/igorblopes/desafio-arquitetura-era-ia-2` |
 | Branch | `main` |
 | SHA candidato | `6b338d33c774ec0dd567422ccdb7268bcba29cc5` |
-| SHA original | `141ee20edac3599722c4b55197f90d4b4a42e0cd` |
+| SHA original | `465b4efc19c37871ea71ff9b55c522fb255d4180` |
 | Tag baseline | `v1-baseline` → `5438a096900ebc79d15015de7b8ab0a02a66b7d3` |
 | SHA-256 baseline | `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156` |
 | Projeto Docker | `vereda-homologacao-34` |
