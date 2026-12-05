@@ -96,8 +96,8 @@ inventados pela instrumentação.
 
 ## Riscos e limites
 
-O conteúdo existente (`app.prompt`, `app.answer` e `app.question`) continua
-presente nos spans do caminho de modelo porque a política de captura ainda é a
-original. Nenhum novo atributo de conteúdo foi adicionado. A redação de PII e a
-política production/development permanecem para o Passo 17; o INC-06 não está
-resolvido.
+Em `production`, `app.prompt`, `app.answer`, `app.question` e os atributos de
+mensagens não são criados. Em `development`, as mensagens permanecem disponíveis
+para investigação, enquanto o Collector redige CPF e salário antes do Jaeger.
+Detalhes da política estão em `privacy-policy.md`; a homologação definitiva do
+INC-06 permanece para o Passo 18.

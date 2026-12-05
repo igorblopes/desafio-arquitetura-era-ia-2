@@ -111,9 +111,11 @@ docker compose run --rm --no-deps otel-collector validate --config=/etc/otelcol-
 docker compose up -d --build --wait
 ```
 
-Os spans por etapa, a atribuição de tenant/origem e os atributos GenAI de uso já
-estão implementados. OTTL, redação de CPF/salário e política de captura por
-ambiente permanecem para as etapas seguintes.
+Os spans por etapa, a atribuição de tenant/origem, os atributos GenAI de uso, a
+política `production/development` e a redação de CPF/salário no Collector já
+estão implementados. A homologação integrada definitiva do INC-06 permanece no
+Passo 18. Veja a política em
+[`docs/architecture/observability/privacy-policy.md`](docs/architecture/observability/privacy-policy.md).
 - `db.py`, `config.py`, `schemas.py`: banco, configuração e tipos
 
 O fluxo do `/ask` é: cache exato; se falhar, embedding da pergunta e cache semântico; se falhar, dados do colaborador (quando a pergunta é pessoal), busca dos trechos, chamada ao modelo e gravação da resposta nos dois caches. O histórico de mudanças da aplicação está em `app/CHANGELOG.md`.

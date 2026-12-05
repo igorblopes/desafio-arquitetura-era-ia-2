@@ -17,9 +17,12 @@ class CollectorConfigTests(unittest.TestCase):
 
     def test_collector_has_otlp_http_batch_jaeger_and_health_check(self):
         self.assertIn("endpoint: 0.0.0.0:4318", self.config)
+        self.assertIn("transform/redact_pii:", self.config)
+        self.assertIn("replace_pattern", self.config)
         self.assertIn("  batch:", self.config)
         self.assertIn("endpoint: jaeger:4317", self.config)
         self.assertIn("  health_check:", self.config)
+        self.assertIn("- transform/redact_pii", self.config)
 
 
 if __name__ == "__main__":

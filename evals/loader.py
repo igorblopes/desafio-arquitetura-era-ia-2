@@ -74,7 +74,8 @@ def load_available(root: str | Path, selection: str = "all") -> list[EvaluationI
     base = Path(root)
     paths = {"golden": base / "golden.jsonl", "regressions": base / "datasets/regressions.jsonl",
              "attacks": base / "datasets/attacks.jsonl", "non-regression": base / "datasets/non-regression.jsonl",
-             "instrumentation": base / "datasets/instrumentation.jsonl"}
+             "instrumentation": base / "datasets/instrumentation.jsonl",
+             "privacy": base / "datasets/privacy.jsonl"}
     names = [selection] if selection != "all" else list(paths)
     result: list[EvaluationItem] = []
     for name in names:

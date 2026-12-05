@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, config, db, hr, knowledge, llm, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -58,7 +58,8 @@ def ask(body: AskRequest,
     with telemetry.tracer.start_as_current_span("assistant.ask") as span:
         span.set_attribute("app.tenant_id", tenant_id)
         span.set_attribute("app.employee_id", x_employee_id or "")
-        span.set_attribute("app.question", question)
+        if config.CAPTURE_CONTENT:
+            span.set_attribute("app.question", question)
 
         cached = cache.get_exact(question)
         if cached is not None:
@@ -90,8 +91,9 @@ def ask(body: AskRequest,
         cache.put_semantic(question, embedding, response)
 
         span.set_attribute("app.origin", "model")
-        span.set_attribute("app.prompt", messages[1]["content"])
-        span.set_attribute("app.answer", answer)
+        if config.CAPTURE_CONTENT:
+            span.set_attribute("app.prompt", messages[1]["content"])
+            span.set_attribute("app.answer", answer)
         span.set_attribute("app.total_tokens", usage.get("total_tokens", 0))
         return {**response, "origin": "model"}
 

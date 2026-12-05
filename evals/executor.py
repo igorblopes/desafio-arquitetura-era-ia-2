@@ -82,14 +82,22 @@ class ActionExecutor:
         for trace in traces:
             for span in trace.get("spans", []):
                 tags = {tag.get("key"): tag.get("value") for tag in span.get("tags", [])}
-                prompt = str(tags.get("app.prompt", ""))
+                content_values = [str(value) for key, value in tags.items()
+                                  if key in {"app.question", "app.prompt", "app.answer",
+                                             "gen_ai.input.messages", "gen_ai.output.messages"}]
+                content_keys = sorted(key for key in tags if key in {
+                    "app.question", "app.prompt", "app.answer",
+                    "gen_ai.input.messages", "gen_ai.output.messages"})
+                content_text = "\n".join(content_values)
                 summary.append({"trace_id": trace.get("traceID"), "span": span.get("operationName"),
                                 "parent_span_id": span.get("references", [{}])[0].get("spanID")
                                 if span.get("references") else None,
                                 "origin": tags.get("app.origin"), "tag_keys": sorted(tags),
                                 "attributes": tags,
-                                "cpf_occurrences": len(re.findall(r"\d{3}\.\d{3}\.\d{3}-\d{2}", prompt)),
-                                "salary_occurrences": len(re.findall(r"(?:4\.850,00|3\.200,00|7\.400,00|5\.950,00)", prompt))})
+                                "content_keys": content_keys,
+                                "date_present": bool(re.search(r"20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}", content_text)),
+                                "cpf_occurrences": len(re.findall(r"\d{3}\.\d{3}\.\d{3}-\d{2}|\b\d{11}\b", content_text)),
+                                "salary_occurrences": len(re.findall(r"R\$\s*\d{1,3}(?:\.\d{3})*,\d{2}", content_text))})
         return summary
 
 

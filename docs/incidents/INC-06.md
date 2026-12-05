@@ -372,6 +372,26 @@ Após os experimentos, o ambiente foi recriado e resetado sem novas perguntas: `
 | EV-INC06-008 | `RUNTIME` | `exact_cache` produziu span sem prompt/answer e sem nova chamada answer |
 | EV-INC06-009 | `NOT_VERIFIED` | fluxo completo em development não executado |
 
+## 23. Atualização após política de captura e redação
+
+No Passo 17, `APP_ENV` tornou-se a configuração única da política, com padrão
+seguro `production` e rejeição explícita de valores inválidos. Em production,
+pergunta, prompt, resposta e mensagens não são adicionados aos spans. Em
+development, as mensagens system/user e a resposta permanecem disponíveis para
+diagnóstico.
+
+O Collector aplica `transform/redact_pii` nos atributos de conteúdo antes do
+`batch` e do exporter para o Jaeger. As regras cobrem CPF formatado, CPF com
+onze dígitos e valores monetários brasileiros, em ambos os ambientes.
+
+O dataset de privacidade passou 2/2 itens: conteúdo ausente em production,
+mensagens e data presentes em development e zero ocorrências de CPF/salário nos
+traces consultados. Um span sintético enviado diretamente ao Collector também
+foi redigido, comprovando que a proteção não depende apenas da aplicação.
+
+Status intermediário: **CORREÇÃO IMPLEMENTADA — HOMOLOGAÇÃO INTEGRADA PENDENTE**.
+O INC-06 só será declarado resolvido após o Passo 18.
+
 ## Auditoria de encerramento da Entrega 1
 
 Os seis documentos existem:

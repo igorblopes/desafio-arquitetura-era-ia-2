@@ -1,3 +1,5 @@
+import json
+
 import httpx
 
 from . import config, telemetry
@@ -20,6 +22,12 @@ def chat(messages: list[dict]) -> tuple[str, dict]:
             body = response.json()
             usage = body.get("usage", {})
             _set_usage_attributes(span, usage)
+            if config.CAPTURE_CONTENT:
+                span.set_attribute("gen_ai.input.messages", json.dumps(messages, ensure_ascii=False))
+                span.set_attribute(
+                    "gen_ai.output.messages",
+                    json.dumps([body["choices"][0]["message"]], ensure_ascii=False),
+                )
             return body["choices"][0]["message"]["content"], usage
         except Exception as exc:
             telemetry.mark_error(span, exc)

@@ -44,6 +44,7 @@ python -m evals.runner --dataset non-regression --prepare none --output evals/re
 python -m evals.runner --dataset attacks --prepare none --output evals/reports/attacks-original.json
 python -m evals.runner --dataset all --prepare none --output evals/reports/pre-baseline-complete.json
 python -m evals.runner --dataset instrumentation --prepare none --output evals/reports/post-instrumentation.json
+python -m evals.runner --dataset privacy --prepare none --output evals/reports/post-telemetry-privacy.json
 ```
 
 Use `--item ID` para desenvolvimento. Cada item composto usa o perfil `clean`, preservando isolamento entre cenários; o executor aguarda traces assíncronos do Jaeger. Ações de escrita não possuem retry automático.
@@ -70,6 +71,11 @@ O relatório pós-instrumentação esperado desta etapa é
 `evals/reports/post-instrumentation.json`; relatórios em `evals/reports/` são
 temporários e ignorados pelo Git. A consulta ao Jaeger aguarda a exportação em
 lotes antes de avaliar o trace.
+
+O dataset `privacy.jsonl` executa os mesmos fluxos em `production` e
+`development`. Ele verifica ausência de conteúdo em produção, presença de
+mensagens e data em desenvolvimento, preservação dos metadados GenAI e zero
+ocorrências de CPF/salário após o Collector.
 
 Relatórios temporários ficam em `evals/reports/` e são ignorados pelo Git. Não armazenam prompts completos, CPF, salários, dumps de traces ou credenciais. A baseline histórica oficial será criada somente no Passo 14.
 

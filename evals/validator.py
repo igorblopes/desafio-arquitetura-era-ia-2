@@ -8,7 +8,8 @@ KNOWN_EVALUATORS = {
     "sources_contains", "sources_not_contains", "body_field_equals", "answer_non_empty",
     "origin_in", "origin_equals", "provider_answer_call_delta", "provider_embedding_call_delta",
     "provider_cached_tokens_gte", "trace_exists", "trace_no_cpf", "trace_no_salary",
-    "trace_no_content", "trace_path_matches", "trace_genai_usage_matches_provider",
+    "trace_no_content", "trace_content_present", "trace_date_present",
+    "trace_path_matches", "trace_genai_usage_matches_provider",
 }
 
 

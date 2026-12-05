@@ -1,6 +1,10 @@
 import os
 
-APP_ENV = os.environ.get("APP_ENV", "production")
+APP_ENV = os.environ.get("APP_ENV", "production").strip().lower()
+if APP_ENV not in {"production", "development"}:
+    raise ValueError("APP_ENV deve ser 'production' ou 'development'")
+
+CAPTURE_CONTENT = APP_ENV == "development"
 
 PROVIDER_BASE_URL = os.environ.get("PROVIDER_BASE_URL", "http://provider-fake:8090/openai/v1")
 PROVIDER_API_KEY = os.environ.get("FAKE_OPENAI_KEY", "")

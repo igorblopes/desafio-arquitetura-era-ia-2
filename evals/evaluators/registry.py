@@ -89,6 +89,17 @@ def evaluate(item: EvaluationItem, assertion: Assertion, context: dict[str, Acti
                              if key in params.get("values", [])})
             expected = []
             ok = not actual
+        elif kind == "trace_content_present":
+            traces = result.value.get("traces", [])
+            actual = sorted({key for trace in traces for key in trace.get("content_keys", [])
+                             if key in params.get("values", [])})
+            expected = sorted(params.get("values", []))
+            ok = set(expected) <= set(actual)
+        elif kind == "trace_date_present":
+            traces = result.value.get("traces", [])
+            actual = any(trace.get("date_present", False) for trace in traces)
+            expected = True
+            ok = actual
         elif kind == "trace_path_matches":
             traces = _group_traces(result.value.get("traces", []))
             required = set(params.get("required", []))

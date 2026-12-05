@@ -29,12 +29,14 @@ para o host.
 O arquivo versionado é `otel/collector-config.yaml`. O pipeline atual contém:
 
 - receiver OTLP/HTTP em `0.0.0.0:4318`;
-- processor `batch` com timeout de 1 segundo e lote de 64 itens;
+- processor `transform/redact_pii` para redigir CPF e salário, seguido de
+  `batch` com timeout de 1 segundo e lote de 64 itens;
 - exporter OTLP/gRPC para `jaeger:4317` com TLS desabilitado na rede interna;
 - extensão `health_check` em `0.0.0.0:13133`.
 
-Não foram implementados OTTL, remoção de atributos, mascaramento, controle de
-PII ou spans novos nesta etapa. Essas decisões pertencem às etapas posteriores.
+O processor OTTL de redação e o controle de captura por ambiente foram
+implementados no Passo 17; a homologação integrada dos dois ambientes pertence
+ao Passo 18.
 
 ## Evidências de validação
 

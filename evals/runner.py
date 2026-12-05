@@ -88,7 +88,7 @@ def _run_item(item, state, action_executor) -> ItemResult:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Executor determinístico da suíte de avaliação")
-    parser.add_argument("--dataset", choices=["golden", "regressions", "attacks", "non-regression", "instrumentation", "all"], default="golden")
+    parser.add_argument("--dataset", choices=["golden", "regressions", "attacks", "non-regression", "instrumentation", "privacy", "all"], default="golden")
     parser.add_argument("--output", default="evals/reports/latest.json")
     parser.add_argument("--root", default=".")
     parser.add_argument("--environment", default="production")

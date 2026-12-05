@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import subprocess
+import os
 from pathlib import Path
 
 from ..clients.hr import HrClient
@@ -13,16 +14,20 @@ class StateManager:
         self.provider = ProviderClient()
         self.hr = HrClient()
 
-    def _compose(self, *args: str) -> None:
+    def _compose(self, *args: str, app_env: str | None = None) -> None:
+        environment = os.environ.copy()
+        if app_env is not None:
+            environment["APP_ENV"] = app_env
         subprocess.run(["docker", "compose", *args], cwd=self.root, check=True,
-                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                       env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def prepare(self, profile: str) -> None:
         if profile == "none" or profile == "scenario_managed" or profile == "trace_scoped":
             return
-        if profile == "clean":
+        if profile in {"clean", "development"}:
+            app_env = "development" if profile == "development" else "production"
             self._compose("down", "-v")
-            self._compose("up", "-d", "--build", "--wait")
+            self._compose("up", "-d", "--build", "--wait", app_env=app_env)
             self._reset_services()
         elif profile == "provider_reset":
             self._require_ok(self.provider.reset(), "reset provider")

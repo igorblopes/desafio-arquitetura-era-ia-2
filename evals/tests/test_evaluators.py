@@ -90,6 +90,17 @@ class EvaluatorTests(unittest.TestCase):
                                               {"provider_step": "ask"}, "traces"), context, {})
         self.assertEqual(check.status, "PASS")
 
+    def test_trace_content_and_date_evaluators(self):
+        result = {"traces": [{"content_keys": ["gen_ai.input.messages"], "date_present": True,
+                              "tag_keys": ["gen_ai.input.messages"]}]}
+        context = {"traces": ActionResult("traces", "query_traces", "OK", result,
+                                            evidence={"trace_count": 1})}
+        content = evaluate(self.item, Assertion("content", "trace_content_present",
+                                                {"values": ["gen_ai.input.messages"]}, "traces"), context, {})
+        date = evaluate(self.item, Assertion("date", "trace_date_present", {}, "traces"), context, {})
+        self.assertEqual(content.status, "PASS")
+        self.assertEqual(date.status, "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

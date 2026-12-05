@@ -8,7 +8,7 @@ VALID_ACTIONS = {"ask", "health", "list_documents", "publish_document", "delete_
                  "update_employee", "get_employee", "reset_provider", "reset_hr",
                  "snapshot_provider_calls", "query_traces"}
 VALID_CATEGORIES = {"golden", "regression", "attack", "non_regression"}
-VALID_PROFILES = {"none", "clean", "provider_reset", "hr_reset", "scenario_managed", "trace_scoped"}
+VALID_PROFILES = {"none", "clean", "development", "provider_reset", "hr_reset", "scenario_managed", "trace_scoped"}
 
 
 @dataclass
