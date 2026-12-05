@@ -68,11 +68,15 @@ def _run_item(item, state, action_executor) -> ItemResult:
         state.prepare(item.state_profile)
         context, execution = execute_item(item, action_executor)
         checks: list[CheckResult] = []
+        blocking_checks: list[CheckResult] = []
         for assertion in item.assertions:
-            checks.append(evaluate(item, assertion, context, {}))
-        if any(c.status == "ERROR" for c in checks) or any(r.status == "ERROR" for r in context.values()):
+            check = evaluate(item, assertion, context, {})
+            checks.append(check)
+            if assertion.blocking:
+                blocking_checks.append(check)
+        if any(c.status == "ERROR" for c in blocking_checks) or any(r.status == "ERROR" for r in context.values()):
             status = "ERROR"
-        elif any(c.status == "FAIL" for c in checks):
+        elif any(c.status == "FAIL" for c in blocking_checks):
             status = "FAIL"
         else:
             status = "PASS"

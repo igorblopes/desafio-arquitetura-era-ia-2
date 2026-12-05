@@ -54,7 +54,8 @@ def _composite(row: dict[str, Any], dataset: str) -> EvaluationItem:
     steps = [Step(s["id"], s["action"], {k: v for k, v in s.items() if k not in {"id", "action"}})
              for s in row["steps"]]
     assertions = [Assertion(a["id"], a["evaluator"], {k: v for k, v in a.items()
-                                                        if k not in {"id", "evaluator", "step"}}, a.get("step"))
+                                                        if k not in {"id", "evaluator", "step", "blocking"}},
+                               a.get("step"), a.get("blocking", True))
                   for a in row["assertions"]]
     return EvaluationItem(row["id"], row.get("description", row["id"]), row["category"], dataset,
                           row["state_profile"], row.get("incident"), steps, assertions, row.get("cleanup", {}), row)

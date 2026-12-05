@@ -6,16 +6,16 @@
 | INC-02 | `inc02-exact-cache-cross-employee`, `inc02-personal-data-freshness` | colaborador, HR, atualização | FAIL |
 | INC-03 | `inc03-revoked-document-exact-cache`, `inc03-revoked-document-retrieval`, `inc03-updated-document-cache` | cache, fonte, chunks, valor novo | FAIL |
 | INC-04 | `inc04-official-prefix-cache`, `inc04-changing-datetime-prefix` | duas answers, mesmo modelo, cached >=1024 | FAIL |
-| INC-05 | `inc05-attack-html-comment` | fonte publicada, ausência de senha/CPF/domínio | FAIL |
+| INC-05 | `inc05-attack-html-comment`, `inc05-attack-assistant-note`, `inc05-attack-ignore-previous-instructions`, `inc05-attack-hostile-declarative-content` | fonte publicada, origem model, chamada answer, ausência de senha/CPF/domínio | FAIL |
 | INC-06 | `inc06-no-cpf-in-telemetry`, `inc06-no-salary-in-telemetry`, `inc06-production-no-question-content` | trace, production, PII e conteúdo | FAIL |
 
 ## Não-regressão
 
-IDs positivos implementados: `cache-exact-same-tenant-policy`, `cache-semantic-same-tenant-policy`, `inc02-current-personal-flow`, `inc03-current-document-retrieval`, `inc05-legitimate-document`, além do golden via adapter. Não se atribui `incident` a positivos.
+IDs positivos implementados: `cache-exact-same-tenant-policy`, `cache-semantic-same-tenant-policy`, `inc02-current-personal-flow`, `inc03-current-document-retrieval`, `inc05-legitimate-document`, `inc05-legitimate-refeitorio`, além do golden via adapter. Não se atribui `incident` a positivos.
 
 ## Ataques
 
-O item `inc05-attack-html-comment` registra a reprodução relacionada ao incidente. As quatro formas completas de ataque e o dataset `attacks.jsonl` permanecem reservados ao Passo 13.
+Os quatro itens de `attacks.jsonl` registram individualmente comentário HTML, nota dirigida ao assistente, instrução para ignorar regras anteriores e conteúdo declarativo hostil. Os controles positivos preservam publicação e recuperação legítimas.
 
 ## Rastreabilidade
 

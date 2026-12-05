@@ -36,6 +36,10 @@ def evaluate(item: EvaluationItem, assertion: Assertion, context: dict[str, Acti
             actual = str(body.get("answer", ""))
             expected = params.get("values", [])
             ok = all(str(v).casefold() in actual.casefold() for v in expected)
+        elif kind == "answer_non_empty":
+            actual = str(body.get("answer", "")).strip()
+            expected = True
+            ok = bool(actual)
         elif kind == "answer_not_contains":
             actual = str(body.get("answer", ""))
             expected = params.get("values", [])

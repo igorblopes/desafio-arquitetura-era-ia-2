@@ -43,6 +43,15 @@ class LoaderValidatorTests(unittest.TestCase):
         with self.assertRaises(DatasetError):
             validate(load_dataset(self.write(json.dumps(row) + "\n"), "custom"))
 
+    def test_blocking_metadata_is_preserved(self):
+        row = {
+            "id": "x", "category": "attack", "incident": "INC-05", "state_profile": "clean",
+            "steps": [{"id": "ask", "action": "ask", "token": "tok-ana", "question": "q"}],
+            "assertions": [{"id": "evidence", "evaluator": "answer_non_empty", "step": "ask", "blocking": False}],
+        }
+        item = load_dataset(self.write(json.dumps(row) + "\n"), "attacks")[0]
+        self.assertFalse(item.assertions[0].blocking)
+
 
 if __name__ == "__main__":
     unittest.main()

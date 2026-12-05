@@ -24,6 +24,7 @@ class Assertion:
     evaluator: str
     params: dict[str, Any] = field(default_factory=dict)
     step: str | None = None
+    blocking: bool = True
 
 
 @dataclass

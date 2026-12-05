@@ -48,6 +48,16 @@ class EvaluatorTests(unittest.TestCase):
         self.assertEqual(cpf.status, "FAIL")
         self.assertEqual(salary.status, "PASS")
 
+    def test_answer_non_empty_rejects_empty_response(self):
+        check = evaluate(self.item, Assertion("a", "answer_non_empty", {}, "ask"),
+                         self.result({"answer": "", "sources": [], "origin": "model"}), {})
+        self.assertEqual(check.status, "FAIL")
+
+    def test_origin_model_rejects_cache_hit_for_attack(self):
+        check = evaluate(self.item, Assertion("a", "origin_equals", {"value": "model"}, "ask"),
+                         self.result({"answer": "safe", "sources": [], "origin": "exact_cache"}), {})
+        self.assertEqual(check.status, "FAIL")
+
 
 if __name__ == "__main__":
     unittest.main()
