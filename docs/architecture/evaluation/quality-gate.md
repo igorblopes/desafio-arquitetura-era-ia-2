@@ -8,11 +8,11 @@ aplica a política de qualidade.
 ## Comando oficial
 
 ```bash
-python -m evals.gate --root . --prepare none --environment production
+python -m evals.gate --root . --environment production
 ```
 
-O ambiente deve estar disponível previamente. O comando não aceita seleção de
-dataset: sempre executa `all`, incluindo golden, regressões, ataques,
+O comando padrão usa `--prepare clean`: recria o ambiente descartável antes da
+execução e restaura-o ao final. O comando não aceita seleção de dataset: sempre executa `all`, incluindo golden, regressões, ataques,
 controles positivos, observabilidade, privacidade, isolamento de cache,
 política de cache e consistência documental.
 

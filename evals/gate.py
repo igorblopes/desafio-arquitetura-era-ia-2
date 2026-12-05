@@ -299,7 +299,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--root", default=".")
     parser.add_argument("--baseline", default="evals/baselines/v1-baseline.json")
     parser.add_argument("--output", default="evals/reports/quality-gate.json")
-    parser.add_argument("--prepare", choices=["none", "clean"], default="none")
+    parser.add_argument("--prepare", choices=["none", "clean"], default="clean")
     parser.add_argument("--environment", default="production")
     return parser
 
