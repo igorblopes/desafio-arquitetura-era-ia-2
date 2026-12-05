@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import config, db, llm
+from . import cache, config, db, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -76,22 +76,45 @@ def list_documents(tenant_id: str) -> list[dict]:
 
 
 def reindex(tenant_id: str) -> dict:
-    """Indexa os documentos novos ou alterados da empresa. Documentos sem mudança são pulados."""
+    """Reconcilia chunks do tenant com o conjunto atual de documentos."""
     with db.connect() as conn:
-        documents = conn.execute("SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
-                                 (tenant_id,)).fetchall()
-        indexed = {r[0]: r[1] for r in conn.execute(
-            "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
+        documents = conn.execute(
+            "SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
+            (tenant_id,),
+        ).fetchall()
+        chunk_state = {
+            row[0]: (row[1], row[2])
+            for row in conn.execute(
+                "SELECT doc_id, MIN(doc_hash), COUNT(*) FROM chunks WHERE tenant_id = %s GROUP BY doc_id",
+                (tenant_id,),
+            ).fetchall()
+        }
 
     summary = {"indexed": [], "unchanged": []}
+    current_ids = {row[0] for row in documents}
+    to_index: list[tuple[str, str, str, str, list[str]]] = []
     for doc_id, title, content, doc_hash in documents:
-        if indexed.get(doc_id) == doc_hash:
+        pieces = chunk(title, content)
+        stored_hash, stored_count = chunk_state.get(doc_id, (None, 0))
+        if stored_hash == doc_hash and stored_count == len(pieces):
             summary["unchanged"].append(doc_id)
             continue
-        pieces = chunk(title, content)
+        to_index.append((doc_id, title, content, doc_hash, pieces))
+
+    stale_ids = sorted(set(chunk_state) - current_ids)
+    changed_ids = sorted({row[0] for row in to_index})
+    if stale_ids or changed_ids:
+        # Invalidate before rebuilding so a partial indexing failure cannot
+        # serve a response derived from the previous document state.
+        cache.invalidate_tenant(tenant_id)
+
+    with db.connect() as conn:
+        for doc_id in [*stale_ids, *changed_ids]:
+            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
+
+    for doc_id, title, content, doc_hash, pieces in to_index:
         vectors = llm.embed(pieces) if pieces else []
         with db.connect() as conn:
-            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
             for ordinal, (text, vector) in enumerate(zip(pieces, vectors)):
                 conn.execute(
                     "INSERT INTO chunks (tenant_id, doc_id, doc_hash, ordinal, title, content, embedding) "
@@ -99,18 +122,24 @@ def reindex(tenant_id: str) -> dict:
                     (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
                 )
         summary["indexed"].append(doc_id)
-    log.info("reindex tenant=%s indexed=%s unchanged=%s", tenant_id, summary["indexed"], summary["unchanged"])
+    log.info("reindex tenant=%s indexed=%s removed=%s unchanged=%s",
+             tenant_id, summary["indexed"], stale_ids, summary["unchanged"])
     return summary
 
 
 def seed() -> None:
-    """Carrega a base inicial de cada empresa quando o banco está vazio."""
+    """Carrega a base inicial e reconcilia índices já persistidos."""
     with db.connect() as conn:
-        if conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0] > 0:
-            return
+        empty = conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0] == 0
     base = Path(config.KNOWLEDGE_BASE_DIR)
-    for tenant_dir in sorted(p for p in base.iterdir() if p.is_dir()):
-        for path in sorted(tenant_dir.glob("*.md")):
-            title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
-            upsert_document(tenant_dir.name, path.stem, title, body)
-        reindex(tenant_dir.name)
+    tenant_dirs = sorted(p for p in base.iterdir() if p.is_dir())
+    if empty:
+        for tenant_dir in tenant_dirs:
+            for path in sorted(tenant_dir.glob("*.md")):
+                title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
+                upsert_document(tenant_dir.name, path.stem, title, body)
+    with db.connect() as conn:
+        tenants = {row[0] for row in conn.execute("SELECT DISTINCT tenant_id FROM documents").fetchall()}
+    tenants.update(tenant_dir.name for tenant_dir in tenant_dirs)
+    for tenant_id in sorted(tenants):
+        reindex(tenant_id)

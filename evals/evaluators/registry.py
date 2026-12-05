@@ -62,6 +62,14 @@ def evaluate(item: EvaluationItem, assertion: Assertion, context: dict[str, Acti
                 actual = actual[part]
             expected = params["value"]
             ok = actual == expected
+        elif kind == "body_field_contains":
+            actual = body
+            for part in params["path"].split("."):
+                if not isinstance(actual, dict) or part not in actual:
+                    raise RuntimeError(f"campo ausente: {params['path']}")
+                actual = actual[part]
+            expected = params["value"]
+            ok = expected in actual
         elif kind in {"origin_in", "origin_equals"}:
             actual = body.get("origin")
             expected = params.get("values", []) if kind == "origin_in" else params.get("value")

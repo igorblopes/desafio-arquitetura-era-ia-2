@@ -198,3 +198,30 @@ Requisitos derivados:
 Após os experimentos, o ambiente foi recriado com `docker compose down -v` e `docker compose up -d --wait`, seguido de reset do provider e do HR. A validação final deve confirmar: `auxilio-academia` presente com R$80, `home-office` presente com R$150, demais documentos presentes, caches vazios e `/health` HTTP 200.
 
 Status final: **INC-03 reproduzido em revogação e atualização; causa raiz diagnosticada; correção e ADR pendentes.**
+
+## 18. Atualização após o Passo 22
+
+**RESOLVIDO — reindexação reconciliadora e invalidação coordenada dos derivados.**
+
+`reindex()` agora reconcilia o conjunto atual de `documents` com os chunks do
+tenant. Documentos ausentes removem chunks órfãos; hashes ou cardinalidades
+divergentes removem e recriam a representação; estados equivalentes retornam
+`unchanged`. O `seed()` também reconcilia dados persistidos na inicialização,
+sem sobrescrever documentos administrativos quando o banco já contém dados.
+
+Toda mudança efetiva de estado documental invalida `answer_cache` e
+`semantic_cache` do tenant antes da reconstrução. Isso cobre revogação,
+atualização, publicação e respostas negativas antigas, preservando os caches e
+os demais tenants.
+
+Os três cenários dedicados passaram em duas execuções (3/3 em cada): resposta
+negativa invalidada após publicação, republicação logicamente idempotente e
+invalidação semântica após atualização de R$150,00 para R$200,00. As 12
+regressões históricas passaram integralmente. A suíte completa passou 45/49,
+com os quatro FAIL restantes exclusivamente no INC-05, que permanece fora do
+escopo.
+
+O threshold `0.92`, métrica, embeddings, chunking, retrieval, contratos HTTP,
+políticas dos INC-01/02/04 e privacidade do INC-06 foram preservados. A
+decisão arquitetural está em
+[`docs/architecture/knowledge-consistency.md`](../architecture/knowledge-consistency.md).

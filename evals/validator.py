@@ -5,7 +5,7 @@ from .models import EvaluationItem, VALID_ACTIONS, VALID_CATEGORIES, VALID_ORIGI
 
 KNOWN_EVALUATORS = {
     "http_status_equals", "answer_contains_all", "answer_not_contains", "sources_equals",
-    "sources_contains", "sources_not_contains", "body_field_equals", "answer_non_empty",
+    "sources_contains", "sources_not_contains", "body_field_equals", "body_field_contains", "answer_non_empty",
     "origin_in", "origin_equals", "provider_answer_call_delta", "provider_embedding_call_delta",
     "provider_cached_tokens_gte", "trace_exists", "trace_no_cpf", "trace_no_salary",
     "trace_no_content", "trace_content_present", "trace_date_present",

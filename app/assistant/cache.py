@@ -91,3 +91,20 @@ def put_semantic(tenant_id: str, question: str, embedding: list[float], response
         except Exception as exc:
             telemetry.mark_error(span, exc)
             raise
+
+
+def invalidate_tenant(tenant_id: str) -> None:
+    """Remove respostas derivadas quando a base documental do tenant muda."""
+    tenant_id = _require_tenant(tenant_id)
+    with telemetry.tracer.start_as_current_span("cache.invalidate") as span:
+        span.set_attribute("app.tenant_id", tenant_id)
+        span.set_attribute("app.cache.scope", "tenant")
+        try:
+            with db.connect() as conn:
+                exact = conn.execute("DELETE FROM answer_cache WHERE tenant_id = %s", (tenant_id,)).rowcount
+                semantic = conn.execute("DELETE FROM semantic_cache WHERE tenant_id = %s", (tenant_id,)).rowcount
+            span.set_attribute("app.cache.exact.deleted", exact)
+            span.set_attribute("app.cache.semantic.deleted", semantic)
+        except Exception as exc:
+            telemetry.mark_error(span, exc)
+            raise

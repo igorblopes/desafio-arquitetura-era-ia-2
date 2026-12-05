@@ -126,6 +126,8 @@ A política de elegibilidade para respostas pessoais está em
 [`docs/architecture/cache-eligibility.md`](docs/architecture/cache-eligibility.md).
 O posicionamento do conteúdo temporal e a evidência de prefix caching estão em
 [`docs/architecture/prompt-prefix-caching.md`](docs/architecture/prompt-prefix-caching.md).
+A política de reconciliação documental e invalidação dos derivados está em
+[`docs/architecture/knowledge-consistency.md`](docs/architecture/knowledge-consistency.md).
 
 ### O contrato do assistente
 

@@ -47,6 +47,7 @@ python -m evals.runner --dataset instrumentation --prepare none --output evals/r
 python -m evals.runner --dataset privacy --prepare none --output evals/reports/post-telemetry-privacy.json
 python -m evals.runner --dataset cache-isolation --prepare none --output evals/reports/inc01-resolution.json
 python -m evals.runner --dataset cache-policy --prepare none --output evals/reports/inc02-resolution.json
+python -m evals.runner --dataset knowledge-consistency --prepare none --output evals/reports/inc03-resolution.json
 ```
 
 Use `--item ID` para desenvolvimento. Cada item composto usa o perfil `clean`, preservando isolamento entre cenários; o executor aguarda traces assíncronos do Jaeger. Ações de escrita não possuem retry automático.
@@ -87,6 +88,11 @@ chamadas `answer` dentro do mesmo tenant.
 O dataset `cache-policy.jsonl` cobre bypass exato e semântico para respostas
 pessoais, isolamento entre colaboradores e atualização do saldo após PATCH no
 RH, sem alterar os datasets históricos.
+
+O dataset `knowledge-consistency.jsonl` cobre invalidação de resposta negativa
+após publicação e idempotência lógica de uma republicação sem mudança.
+Também cobre uma pergunta semanticamente próxima após atualização documental,
+confirmando que o cache semântico não retorna a versão antiga.
 
 Relatórios temporários ficam em `evals/reports/` e são ignorados pelo Git. Não armazenam prompts completos, CPF, salários, dumps de traces ou credenciais. A baseline histórica oficial será criada somente no Passo 14.
 

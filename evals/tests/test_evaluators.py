@@ -43,6 +43,15 @@ class EvaluatorTests(unittest.TestCase):
                                               {"value": 1024}, "ask"), context, {})
         self.assertEqual(check.status, "PASS")
 
+    def test_body_field_contains_reads_nested_reindex_summary(self):
+        result = {"publish": ActionResult("publish", "publish", "OK",
+                                            {"reindex": {"unchanged": ["policy"]}},
+                                            evidence={"http_status": 200})}
+        check = evaluate(self.item, Assertion("unchanged", "body_field_contains",
+                                              {"path": "reindex.unchanged", "value": "policy"}, "publish"),
+                         result, {})
+        self.assertEqual(check.status, "PASS")
+
     def test_sources_not_contains_detects_cross_tenant_source(self):
         check = evaluate(self.item, Assertion("a", "sources_not_contains", {"values": ["vale-refeicao"]}, "ask"),
                          self.result({"answer": "x", "sources": [{"document_id": "vale-refeicao"}], "origin": "exact_cache"}), {})

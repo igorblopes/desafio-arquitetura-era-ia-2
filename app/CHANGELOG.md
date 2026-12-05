@@ -3,6 +3,8 @@
 ## 2026-12-05
 - O manual estático passou a preceder a data e hora dinâmicas no system prompt,
   recuperando o prefix caching sem remover a informação temporal.
+- A reindexação documental passou a reconciliar chunks órfãos e versões
+  divergentes, invalidando os caches derivados do tenant antes da reconstrução.
 
 ## 2026-08-12
 - O assistente passa a receber a data e a hora atuais no início das instruções do modelo. Pedido do produto: responder perguntas que dependem do dia, como prazos de solicitação de férias.
