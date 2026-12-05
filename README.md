@@ -132,6 +132,8 @@ A política determinística de segurança do conteúdo recuperado está em
 [`docs/architecture/rag-content-security.md`](docs/architecture/rag-content-security.md).
 A homologação integrada da Entrega 4 está registrada em
 [`docs/validation/pass24-integrated-homologation.md`](docs/validation/pass24-integrated-homologation.md).
+O quality gate pareado está documentado em
+[`docs/architecture/evaluation/quality-gate.md`](docs/architecture/evaluation/quality-gate.md).
 
 ### O contrato do assistente
 
