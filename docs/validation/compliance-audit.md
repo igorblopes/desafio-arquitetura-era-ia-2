@@ -19,12 +19,12 @@ Passo 34 e não são declarados concluídos aqui.
 | Branch | `main` |
 | SHA original | `141ee20edac3599722c4b55197f90d4b4a42e0cd` |
 | Tag/commit baseline | `v1-baseline` → `5438a096900ebc79d15015de7b8ab0a02a66b7d3` |
-| SHA candidato auditado antes do commit desta auditoria | `75a1806dda632e458691c44e33f6ac69ddd51eba` |
+| SHA candidato auditado e publicado | `f4e7ffd355932ec6c85c1ccca0d51ef89b1064bd` |
 | Hash canônico da baseline | `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156` |
 | Workflow | `.github/workflows/quality-gate.yml` |
 
-O candidato final após versionar este relatório será registrado no commit de
-publicação e revalidado abaixo; não foi inventado um SHA futuro.
+O SHA candidato acima é o commit publicado que contém o parecer e as correções
+documentais auditadas.
 
 ## 3. Metodologia e fontes normativas
 
@@ -155,7 +155,7 @@ violação foi observada.
 | Condição | Resultado observado |
 |---|---|
 | fork e `main` | disponíveis |
-| SHA candidato | será confirmado após commit desta auditoria |
+| SHA candidato | `f4e7ffd355932ec6c85c1ccca0d51ef89b1064bd` |
 | protegidos | intactos |
 | baseline/tag | preservadas |
 | artefatos obrigatórios | completos |
