@@ -11,8 +11,15 @@ aplica a política de qualidade.
 python -m evals.gate --root . --environment production
 ```
 
-O comando padrão usa `--prepare clean`: recria o ambiente descartável antes da
-execução e restaura-o ao final. O comando não aceita seleção de dataset: sempre executa `all`, incluindo golden, regressões, ataques,
+O comando padrão usa `--prepare none`, sem preparação global. Antes de qualquer
+preparação, o executor verifica `/health` pela borda: indisponibilidade gera
+`ERROR` e exit code `2` no gate, sem Compose, reset ou restauração. A verificação
+também precede cada item, impedindo que uma preparação oculte uma queda.
+Os perfis `clean`/`development` dos itens continuam preparando seus cenários
+depois da readiness; `--prepare none` não desativa esses perfis. A opção
+`--prepare clean` acrescenta preparação/restauração global, também condicionada
+à readiness inicial. O ambiente deve ser previamente iniciado pelo operador.
+O comando não aceita seleção de dataset: sempre executa `all`, incluindo golden, regressões, ataques,
 controles positivos, observabilidade, privacidade, isolamento de cache,
 política de cache e consistência documental.
 
@@ -47,3 +54,6 @@ obrigatória.
 
 O JSON e a saída textual possuem a mesma decisão e os mesmos motivos. A
 baseline é aberta somente para leitura e seu SHA-256 é registrado no relatório.
+Cada violação lista ID, estado na baseline, estado atual, regra e detalhes das
+asserções reprovadas (esperado/observado). Relatórios válidos do executor com
+exit code `3` são preservados e comparados, mantendo os erros por item.

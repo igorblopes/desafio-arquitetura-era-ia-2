@@ -171,4 +171,4 @@ O candidato está na branch `main`. A tag `v1-baseline` permanece em `5438a09690
 - [Homologação remota do CI](docs/validation/pass28-remote-ci.md)
 - [Matriz de requisitos](docs/planning/requirements-matrix.md)
 - [Critérios de aceite](docs/planning/acceptance-criteria.md)
-- [Enunciado original](https://github.com/devfullcycle/desafio-arquitetura-era-ia-2/blob/141ee20edac3599722c4b55197f90d4b4a42e0cd/README.md)
+- [Enunciado original](https://github.com/devfullcycle/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/README.md)

@@ -29,6 +29,12 @@ execução. O gate não atualiza a baseline, não aceita seleção parcial e gra
 relatório atual atomicamente. Exit code `0` significa aprovação, `1` rejeição de
 qualidade e `2` erro operacional/integridade.
 
+A readiness pela borda precede qualquer preparação, inclusive a de cada item.
+Um app indisponível gera erro sem reinício automático, preservando a condição
+observada. O padrão é `--prepare none` (sem preparação global); os perfis de
+isolamento de cada item continuam ativos após essa verificação. A saída expõe
+baseline/estado atual e esperado/observado das asserções reprovadas.
+
 O workflow `.github/workflows/quality-gate.yml` chama exatamente esse comando em
 `push`, `pull_request` e `workflow_dispatch`, preserva o exit code, publica
 allowlist de evidências e executa cleanup mesmo após reprovação.

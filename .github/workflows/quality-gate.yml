@@ -51,7 +51,7 @@ jobs:
           test -f evals/baselines/v1-baseline.json
           test -f evals/golden.jsonl
           git diff --exit-code v1-baseline -- evals/baselines/v1-baseline.json
-          original_sha=141ee20edac3599722c4b55197f90d4b4a42e0cd
+          original_sha=465b4efc19c37871ea71ff9b55c522fb255d4180
           git diff --exit-code "$original_sha" v1-baseline -- app/
           git diff --exit-code "$original_sha" -- provider-fake/ hr-fake/ edge/ incidents/ app/knowledge_base/
 

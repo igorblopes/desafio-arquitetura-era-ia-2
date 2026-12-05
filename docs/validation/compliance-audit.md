@@ -17,7 +17,7 @@ Passo 34 e não são declarados concluídos aqui.
 | Repositório upstream | `https://github.com/devfullcycle/desafio-arquitetura-era-ia-2` |
 | Fork | `https://github.com/igorblopes/desafio-arquitetura-era-ia-2` |
 | Branch | `main` |
-| SHA original | `141ee20edac3599722c4b55197f90d4b4a42e0cd` |
+| SHA original | `465b4efc19c37871ea71ff9b55c522fb255d4180` |
 | Tag/commit baseline | `v1-baseline` → `5438a096900ebc79d15015de7b8ab0a02a66b7d3` |
 | SHA candidato auditado e publicado | `f4e7ffd355932ec6c85c1ccca0d51ef89b1064bd` |
 | Hash canônico da baseline | `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156` |

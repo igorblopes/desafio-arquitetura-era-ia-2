@@ -41,6 +41,15 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
     action_executor = ActionExecutor()
     results: list[ItemResult] = []
     try:
+        state.require_ready()
+    except Exception as exc:
+        # Preserve the failing environment: no Compose, reset or cleanup here.
+        results = [ItemResult(item.id, item.category, item.incident, "ERROR", error=str(exc))
+                   for item in items]
+        payload = write_report(args.output, str(uuid.uuid4()), started, _now(), _git_commit(root),
+                               args.environment, [args.dataset], results)
+        return 3, payload
+    try:
         if args.prepare == "clean":
             state.prepare("clean")
         for item in items:
@@ -65,6 +74,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
 
 def _run_item(item, state, action_executor) -> ItemResult:
     try:
+        state.require_ready()
         state.prepare(item.state_profile)
         context, execution = execute_item(item, action_executor)
         checks: list[CheckResult] = []
@@ -93,7 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--root", default=".")
     parser.add_argument("--environment", default="production")
     parser.add_argument("--prepare", choices=["none", "clean"], default="none",
-                        help="clean recria o Compose e os volumes do projeto")
+                        help="preparação global; perfis por item continuam ativos; exige /health disponível antes de qualquer preparação")
     parser.add_argument("--item", action="append", help="filtra IDs para desenvolvimento")
     return parser
 

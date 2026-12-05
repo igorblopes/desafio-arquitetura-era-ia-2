@@ -52,6 +52,12 @@ python -m evals.runner --dataset knowledge-consistency --prepare none --output e
 
 Use `--item ID` para desenvolvimento. Cada item composto usa o perfil `clean`, preservando isolamento entre cenários; o executor aguarda traces assíncronos do Jaeger. Ações de escrita não possuem retry automático.
 
+Antes da preparação global e antes de cada item, `/health` deve responder pela
+borda. Caso contrário, o executor registra `ERROR` sem iniciar ou resetar
+serviços. `--prepare none` desativa somente a preparação global; os perfis
+declarados nos itens continuam ativos após a readiness. O gate usa esse padrão
+e retorna `2` quando a aplicação está indisponível.
+
 ### Status e códigos de saída
 
 - `PASS`: critérios executados e atendidos;

@@ -120,6 +120,17 @@ def _metadata(result: dict[str, Any], inventory: dict[str, EvaluationItem], fall
 
 def _violation(rule: str, result_id: str | None, baseline: dict[str, Any] | None,
                current: dict[str, Any] | None, message: str, metadata: dict[str, Any] | None = None) -> Violation:
+    details = []
+    if current:
+        if current.get("error"):
+            details.append(str(current["error"]))
+        for check in current.get("checks", []):
+            if check.get("status") in {"FAIL", "ERROR"}:
+                details.append(f"{check.get('id')}: {check.get('reason')}; "
+                               f"esperado={json.dumps(check.get('expected'), ensure_ascii=False)}; "
+                               f"observado={json.dumps(check.get('actual'), ensure_ascii=False)}")
+    if details:
+        message += ": " + "; ".join(details)
     return Violation(rule, result_id, baseline.get("status") if baseline else None,
                      current.get("status") if current else None, message,
                      metadata.get("category") if metadata else None)
@@ -245,7 +256,10 @@ def _text_report(report: dict[str, Any]) -> str:
              "", "COMPARAÇÃO PAREADA"]
     lines.extend(f"{key}: {value}" for key, value in sorted(transitions.items()))
     lines.extend(["", "RESUMO", json.dumps(summary, ensure_ascii=False, sort_keys=True), "", "VIOLAÇÕES"])
-    lines.extend(f"[{v['rule']}] {v.get('evaluation_id') or '-'}: {v['message']}" for v in decision["violations"])
+    lines.extend(f"[{v['rule']}] {v.get('evaluation_id') or '-'} "
+                 f"baseline: {v.get('baseline_status') or 'NEW'} "
+                 f"agora: {v.get('current_status') or 'MISSING'} — {v['message']}"
+                 for v in decision["violations"])
     if report["non_blocking_findings"]:
         lines.extend(["", "FALHAS HISTÓRICAS NÃO IMPEDITIVAS"])
         lines.extend(f"{item['evaluation_id']}: {item['message']}" for item in report["non_blocking_findings"])
@@ -276,7 +290,7 @@ def run_gate(root: Path, baseline_path: Path, output_path: Path, prepare: str, e
                        "summary": {}, "decision": {}, "paired_results": [],
                        "non_blocking_findings": [], "execution": execution}
         try:
-            if process.returncode not in {0, 2}:
+            if process.returncode not in {0, 2, 3}:
                 raise GateError(f"executor terminou com erro operacional (exit code {process.returncode})")
             current = _read_json(current_path, "relatório atual")
             _write_atomic(current_output, current)
@@ -287,7 +301,9 @@ def run_gate(root: Path, baseline_path: Path, output_path: Path, prepare: str, e
             report_base["summary"] = comparison["summary"]
             report_base["paired_results"] = comparison["paired_results"]
             report_base["non_blocking_findings"] = comparison["non_blocking_findings"]
-            report_base["decision"] = {"status": comparison["status"], "exit_code": 0 if comparison["status"] == "APPROVED" else 1,
+            operational_error = process.returncode == 3 or comparison["summary"]["errors"] > 0
+            report_base["decision"] = {"status": "ERROR" if operational_error else comparison["status"],
+                                        "exit_code": 2 if operational_error else (0 if comparison["status"] == "APPROVED" else 1),
                                         "violations": comparison["violations"]}
         except GateError as exc:
             report_base["decision"] = {"status": "ERROR", "exit_code": 2,
@@ -304,7 +320,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--root", default=".")
     parser.add_argument("--baseline", default="evals/baselines/v1-baseline.json")
     parser.add_argument("--output", default="evals/reports/quality-gate.json")
-    parser.add_argument("--prepare", choices=["none", "clean"], default="clean")
+    parser.add_argument("--prepare", choices=["none", "clean"], default="none",
+                        help="preparação global opcional; readiness sempre precede qualquer recriação por perfil")
     parser.add_argument("--environment", default="production")
     return parser
 

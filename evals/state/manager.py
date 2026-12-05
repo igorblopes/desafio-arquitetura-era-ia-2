@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from ..clients.hr import HrClient
+from ..clients.assistant import AssistantClient
 from ..clients.provider import ProviderClient
 
 
@@ -13,6 +14,10 @@ class StateManager:
         self.root = str(root)
         self.provider = ProviderClient()
         self.hr = HrClient()
+
+    def require_ready(self) -> None:
+        """Observe the supplied application before any preparation can restart it."""
+        self._require_ok(AssistantClient(timeout=5).health(), "readiness pela borda /health")
 
     def _compose(self, *args: str, app_env: str | None = None) -> None:
         environment = os.environ.copy()

@@ -47,7 +47,7 @@ referência nominal sem essa evidência é classificada como parcial ou lacuna.
 
 ## Princípios de auditoria
 
-1. A fonte oficial histórica é o README do commit `141ee20` no repositório
+1. A fonte oficial histórica é o README do commit `465b4ef` no repositório
    original; a matriz de planejamento é uma decomposição rastreável, não sua
    substituta.
 2. A baseline `v1-baseline` é evidência histórica e não é regenerada.
