@@ -70,6 +70,13 @@ class GateComparisonTests(unittest.TestCase):
         self.assertEqual(result["status"], "REJECTED")
         self.assertIn("EVALUATION_ERROR", {v["rule"] for v in result["violations"]})
 
+    def test_current_reclassification_is_rejected(self):
+        baseline = report([{"id": "inc", "category": "regression", "incident": "INC-01", "status": "FAIL"}])
+        current = report([{"id": "inc", "category": "golden", "incident": None, "status": "FAIL"}])
+        result = compare_reports(baseline, current, {"inc": item("inc", "regression", "INC-01")}, "candidate")
+        self.assertEqual(result["status"], "REJECTED")
+        self.assertIn("CLASSIFICATION_MISMATCH", {v["rule"] for v in result["violations"]})
+
     def test_baseline_cannot_be_used_as_gate_output(self):
         from evals.gate import run_gate
         with tempfile.TemporaryDirectory() as directory:

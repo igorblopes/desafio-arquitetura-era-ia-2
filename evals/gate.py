@@ -181,7 +181,9 @@ def compare_reports(baseline: dict[str, Any], current: dict[str, Any], inventory
             rules.append("NEW_EVALUATION_FAILED")
             violations.append(_violation("NEW_EVALUATION_FAILED", result_id, None, new,
                                          "novo item apresentou FAIL", metadata))
-        if old and new and (old.get("category"), old.get("incident")) != (metadata.get("category"), metadata.get("incident")):
+        current_classification = (new.get("category"), new.get("incident")) if new else None
+        expected_classification = (metadata.get("category"), metadata.get("incident"))
+        if new and current_classification != expected_classification:
             rules.append("CLASSIFICATION_MISMATCH")
             violations.append(_violation("CLASSIFICATION_MISMATCH", result_id, old, new,
                                          "classificação atual não corresponde à referência histórica/inventário", metadata))
