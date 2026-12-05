@@ -252,6 +252,8 @@ def _text_report(report: dict[str, Any]) -> str:
 
 
 def run_gate(root: Path, baseline_path: Path, output_path: Path, prepare: str, environment: str) -> tuple[int, dict[str, Any]]:
+    if baseline_path.resolve() == output_path.resolve():
+        raise GateError("o relatório do gate não pode sobrescrever a baseline")
     candidate_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     baseline = _read_json(baseline_path, "baseline")
     items = _inventory(load_available(root / "evals", "all"))
@@ -270,6 +272,8 @@ def run_gate(root: Path, baseline_path: Path, output_path: Path, prepare: str, e
                        "summary": {}, "decision": {}, "paired_results": [],
                        "non_blocking_findings": [], "execution": execution}
         try:
+            if process.returncode not in {0, 2}:
+                raise GateError(f"executor terminou com erro operacional (exit code {process.returncode})")
             current = _read_json(current_path, "relatório atual")
             comparison = compare_reports(baseline, current, items, candidate_commit)
             report_base["current_evaluation"].update({"run_id": current.get("run_id"),

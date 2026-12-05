@@ -1,5 +1,7 @@
 import copy
+import tempfile
 import unittest
+from pathlib import Path
 
 from evals.gate import GateError, compare_reports
 from evals.models import EvaluationItem
@@ -67,6 +69,14 @@ class GateComparisonTests(unittest.TestCase):
         result = compare_reports(baseline, current, {"a": item("a")}, "candidate")
         self.assertEqual(result["status"], "REJECTED")
         self.assertIn("EVALUATION_ERROR", {v["rule"] for v in result["violations"]})
+
+    def test_baseline_cannot_be_used_as_gate_output(self):
+        from evals.gate import run_gate
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "baseline.json"
+            path.write_text("{}", encoding="utf-8")
+            with self.assertRaises(GateError):
+                run_gate(Path(directory), path, path, "none", "production")
 
 
 if __name__ == "__main__":
