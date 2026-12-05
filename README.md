@@ -141,6 +141,9 @@ O workflow de integração contínua está documentado em
 A homologação remota do CI, incluindo uma execução aprovada na `main` e uma
 reprovada por regressão deliberada do INC-01, está em
 [`docs/validation/pass28-remote-ci.md`](docs/validation/pass28-remote-ci.md).
+O índice dos ADRs e sua classificação arquitetural está em
+[`docs/adr/README.md`](docs/adr/README.md), com a validação consolidada em
+[`docs/validation/adr-validation.md`](docs/validation/adr-validation.md).
 
 Comando oficial do gate:
 

@@ -1,39 +1,54 @@
-# ADR-0007 — Quality gate com comparação pareada
+# ADR-0007 — Comparar cada avaliação e bloquear regressões no gate
+
+- Status: aceita
+- Data: 2026-12-05
+- Nível: solução
 
 ## Contexto
 
-A suíte produz resultados individuais, mas sucesso do executor não significa
-que a versão corrigida atende aos requisitos. A baseline histórica também
-contém falhas conhecidas que não podem ser confundidas com regressões novas.
+A suíte produz resultados por item e a baseline histórica contém falhas
+conhecidas da aplicação original. Uma média global ou um sucesso do executor
+não prova que incidentes foram resolvidos nem que um item histórico aprovado
+permaneceu aprovado. A decisão precisa funcionar localmente e no GitHub Actions,
+com falha explícita para erro operacional.
+
+## Opções consideradas
+
+1. Média global de aprovação: rejeitada; mascara itens críticos.
+2. Comparação por posição: rejeitada; a ordem dos JSONL pode variar.
+3. Exigir `PASS` em todos os itens históricos: rejeitada; falhas históricas
+   conhecidas não são regressões por si só.
+4. Comparação pareada por ID, com política fail-closed: adotada.
 
 ## Decisão
 
-Implementar um gate independente do domínio da aplicação. Ele reutiliza o
-loader e o executor existentes, exige a execução integral, valida a integridade
-dos relatórios, associa resultados por ID e aplica regras fail-closed para
-regressões, incidentes, ataques, itens novos, erros e itens ausentes.
+`evals.gate` executa a suíte integral, valida a baseline e os relatórios,
+associa itens por ID e reprova quando há regressão de item histórico aprovado,
+incidente/ataque atual falhando, item novo falhando, item ausente ou erro de
+execução. O gate não atualiza a baseline, não aceita seleção parcial e grava o
+relatório atual atomicamente. Exit code `0` significa aprovação, `1` rejeição de
+qualidade e `2` erro operacional/integridade.
 
-O gate não atualiza a baseline, não aceita seleção parcial de datasets e grava
-seu relatório de forma atômica. A execução atual recebe um caminho temporário
-exclusivo, impedindo que um relatório aprovado anterior seja reutilizado.
-
-## Alternativas
-
-- Média global de aprovação: rejeitada; mascara itens críticos.
-- Comparação por posição: rejeitada; a ordem dos JSONL pode variar.
-- Exigir `PASS` em todos os itens históricos: rejeitada; falhas ordinárias
-  conhecidas devem ser distinguidas de regressões.
-- Comparação pareada por ID: adotada.
+O workflow `.github/workflows/quality-gate.yml` chama exatamente esse comando em
+`push`, `pull_request` e `workflow_dispatch`, preserva o exit code, publica
+allowlist de evidências e executa cleanup mesmo após reprovação.
 
 ## Consequências
 
-O gate é determinístico, auditável e adequado para execução local e CI. Itens
-novos exigem aprovação imediata. A decisão não depende de modelo, banco ou
-telemetria além das evidências já produzidas pela suíte. O custo é a execução
-integral da avaliação antes de cada decisão.
+O mecanismo é determinístico, auditável e identifica o item e a regra que
+causaram a decisão. Itens novos exigem aprovação imediata e cada decisão paga o
+custo da suíte integral. A cobertura depende da qualidade dos datasets e o
+workflow não substitui branch protection; impedir merge exige configuração
+adicional do repositório.
 
-## Riscos residuais
+## Evidência
 
-A política depende da qualidade do inventário produzido pelos datasets. Um
-dataset mal especificado continua sendo um risco de cobertura; por isso o gate
-valida IDs, categorias, incidentes e estado operacional antes de aprovar.
+- Implementação: `evals/gate.py`, `evals/runner.py`,
+  `.github/workflows/quality-gate.yml`.
+- Regras e contrato: [`quality-gate.md`](../architecture/evaluation/quality-gate.md)
+  e [`report-contract.md`](../architecture/evaluation/report-contract.md).
+- Testes: `evals/tests/` e validação adversarial do Passo 26.
+- Homologação remota: [run aprovado na main](https://github.com/igorblopes/desafio-arquitetura-era-ia-2/actions/runs/47538863166),
+  [run reprovado por regressão do INC-01](https://github.com/igorblopes/desafio-arquitetura-era-ia-2/actions/runs/47541713274)
+  e [relatório do Passo 28](../validation/pass28-remote-ci.md).
+- Requisitos: REQ-07.01–REQ-07.06, REQ-08.06 e REQ-08.07.

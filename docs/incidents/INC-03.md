@@ -225,3 +225,10 @@ O threshold `0.92`, métrica, embeddings, chunking, retrieval, contratos HTTP,
 políticas dos INC-01/02/04 e privacidade do INC-06 foram preservados. A
 decisão arquitetural está em
 [`docs/architecture/knowledge-consistency.md`](../architecture/knowledge-consistency.md).
+
+## 19. ADR definitivo — Passo 29
+
+[`ADR-0002`](../adr/0002-reconciliar-documentos-e-derivados.md) formaliza
+`documents` como fonte de verdade, a reconciliação de chunks e a invalidação
+coordenada dos caches do tenant. Os itens `inc03-*` comprovam revogação,
+atualização e recuperação do documento vigente.

@@ -415,3 +415,10 @@ de segurança nem a publicação/consulta do documento do refeitório.
 As limitações residuais são a cobertura necessariamente evolutiva da política
 determinística e a ausência de migração de caches históricos fora do ambiente
 descartável; novos writes e hits inadequados são protegidos antes da entrega.
+
+## 26. ADR definitivo — Passo 29
+
+[`ADR-0004`](../adr/0004-filtrar-conteudo-hostil-do-rag.md) formaliza a defesa
+fora do modelo na publicação, recuperação e saída. Os quatro itens
+`inc05-attack-*` e os controles `inc05-legitimate-*` comprovam bloqueio das
+formas hostis e preservação do fluxo legítimo.

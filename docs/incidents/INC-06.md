@@ -437,3 +437,10 @@ docs/incidents/INC-06.md
 Propriedades para a próxima entrega: isolamento e atualidade de caches (INC-01/02), consistência de índice (INC-03), prefixo (INC-04), neutralização de quatro formas hostis (INC-05), ausência de CPF/salário e captura por ambiente (INC-06).
 
 Condição para iniciar a próxima entrega: transformar estes diagnósticos em avaliações, mantendo a aplicação original e sem tratar nenhum incidente como corrigido.
+
+## 26. ADRs definitivos — Passo 29
+
+[`ADR-0005`](../adr/0005-redigir-telemetria-conforme-ambiente.md) formaliza a
+captura por ambiente e a redação; [`ADR-0006`](../adr/0006-centralizar-exportacao-no-collector.md)
+formaliza o Collector como rota única ao Jaeger. Os itens `inc06-*` e
+`privacy.jsonl` comprovam a política em production/development.

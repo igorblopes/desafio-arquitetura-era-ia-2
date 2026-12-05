@@ -349,3 +349,10 @@ teste unitário.
 O provider-fake, seus preços, tokenização, janela, blocos, modelo e registros
 administrativos não foram alterados. A arquitetura e as limitações estão em
 [`docs/architecture/prompt-prefix-caching.md`](../architecture/prompt-prefix-caching.md).
+
+## 24. ADR definitivo — Passo 29
+
+[`ADR-0003`](../adr/0003-estabilizar-prefixo-do-prompt.md) formaliza a ordem
+do manual estático, data/hora dinâmica e conteúdo da requisição. Os itens
+`inc04-official-prefix-cache` e `inc04-changing-datetime-prefix` comprovam
+`cached_tokens >= 1024` sem congelar o relógio.

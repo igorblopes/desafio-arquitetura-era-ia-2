@@ -307,3 +307,10 @@ O threshold `0.92`, a métrica, os embeddings, os contratos HTTP, `origin`, o
 isolamento multi-tenant do INC-01 e os controles de privacidade do INC-06 foram
 preservados. A política completa está em
 [`docs/architecture/cache-eligibility.md`](../architecture/cache-eligibility.md).
+
+## 21. ADR definitivo — Passo 29
+
+[`ADR-0001`](../adr/0001-cachear-apenas-respostas-compartilhaveis.md) registra
+que respostas pessoais ou mistas bypassam caches compartilhados e consultam o
+RH atual. Os itens `inc02-personal-*` e `inc02-current-personal-flow` vinculam
+a política à atualização de saldo e ao isolamento entre colaboradores.

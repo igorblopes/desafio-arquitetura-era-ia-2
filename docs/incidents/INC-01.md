@@ -251,3 +251,10 @@ O schema legado sem tenant é descartado na inicialização, pois não há forma
 confiável de atribuir retrospectivamente a resposta a uma empresa. O registro
 detalhado da decisão está em
 [`docs/architecture/cache-tenant-isolation.md`](../architecture/cache-tenant-isolation.md).
+
+## 19. ADR definitivo — Passo 29
+
+[`ADR-0001`](../adr/0001-cachear-apenas-respostas-compartilhaveis.md) formaliza
+o isolamento por tenant e a preservação do reuso legítimo intra-tenant. Os IDs
+`inc01-*` e `cache-*-same-tenant-policy` comprovam a decisão; a mutação
+experimental do Passo 28, no commit `ef4a3b7`, foi rejeitada pelo CI.
