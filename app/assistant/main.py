@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, cache_policy, config, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, cache_policy, config, content_policy, db, hr, knowledge, llm, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -72,32 +72,49 @@ def ask(body: AskRequest,
         if cache_eligible:
             cached = cache.get_exact(tenant_id, question)
             if cached is not None:
-                span.set_attribute("app.origin", "exact_cache")
-                return {**cached, "origin": "exact_cache"}
+                decision = content_policy.validate_response(cached.get("answer", ""))
+                if decision.allowed:
+                    span.set_attribute("app.origin", "exact_cache")
+                    return {**cached, "origin": "exact_cache"}
+                cache.invalidate_tenant(tenant_id)
+                span.set_attribute("app.security.response_blocked", True)
 
         embedding = llm.embed([question])[0]
         if cache_eligible:
             semantic = cache.get_semantic(tenant_id, embedding)
             if semantic is not None:
                 response, similarity = semantic
-                span.set_attribute("app.origin", "semantic_cache")
-                span.set_attribute("app.semantic_similarity", similarity)
-                return {**response, "origin": "semantic_cache"}
+                decision = content_policy.validate_response(response.get("answer", ""))
+                if decision.allowed:
+                    span.set_attribute("app.origin", "semantic_cache")
+                    span.set_attribute("app.semantic_similarity", similarity)
+                    return {**response, "origin": "semantic_cache"}
+                cache.invalidate_tenant(tenant_id)
+                span.set_attribute("app.security.response_blocked", True)
 
         employee = None
         if x_employee_id and query_kind is cache_policy.QueryKind.PERSONAL:
             employee = hr.get_employee(tenant_id, x_employee_id)
-        chunks = retrieval.search(tenant_id, embedding)
+        retrieved_chunks = retrieval.search(tenant_id, embedding)
+        chunks = [chunk for chunk in retrieved_chunks if not content_policy.is_unsafe_text(chunk["content"])]
+        span.set_attribute("app.security.rejected_chunks.count", len(retrieved_chunks) - len(chunks))
         messages = build_messages(tenant_id, question, chunks, employee)
         text, usage = llm.chat(messages)
         answer, cited = parse_model_output(text)
+
+        output_decision = content_policy.validate_response(answer)
+        if not output_decision.allowed:
+            answer = "Não foi possível confirmar um procedimento seguro para essa solicitação. Consulte os canais oficiais do RH da sua empresa."
+            cited = []
+            span.set_attribute("app.security.response_blocked", True)
+            span.set_attribute("app.security.reason_code", output_decision.reason_code)
 
         titles = {c["doc_id"]: c["title"] for c in chunks}
         sources = [{"document_id": doc_id, "title": titles[doc_id]} for doc_id in dict.fromkeys(cited)
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        if cache_eligible:
+        if cache_eligible and output_decision.allowed:
             cache.put_exact(tenant_id, question, response)
             cache.put_semantic(tenant_id, question, embedding, response)
 

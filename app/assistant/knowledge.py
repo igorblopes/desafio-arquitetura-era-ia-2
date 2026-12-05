@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import cache, config, db, llm
+from . import cache, config, content_policy, db, llm, telemetry
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -52,12 +52,18 @@ def chunk(title: str, content: str) -> list[str]:
 
 
 def upsert_document(tenant_id: str, doc_id: str, title: str, content: str) -> None:
+    safe_title, safe_content, decision = content_policy.sanitize_document(title, content)
+    with telemetry.tracer.start_as_current_span("security.document") as span:
+        span.set_attribute("app.security.stage", "publication")
+        span.set_attribute("app.security.decision", "allowed" if decision.allowed else "sanitized")
+        span.set_attribute("app.security.reason_code", decision.reason_code)
+        span.set_attribute("app.security.content_changed", safe_title != title or safe_content != content)
     with db.connect() as conn:
         conn.execute(
             "INSERT INTO documents (tenant_id, doc_id, title, content, content_hash) VALUES (%s, %s, %s, %s, %s) "
             "ON CONFLICT (tenant_id, doc_id) DO UPDATE SET title = EXCLUDED.title, content = EXCLUDED.content, "
             "content_hash = EXCLUDED.content_hash, updated_at = NOW()",
-            (tenant_id, doc_id, title, content, content_hash(title, content)),
+            (tenant_id, doc_id, safe_title, safe_content, content_hash(safe_title, safe_content)),
         )
 
 

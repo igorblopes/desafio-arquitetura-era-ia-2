@@ -128,6 +128,8 @@ O posicionamento do conteúdo temporal e a evidência de prefix caching estão e
 [`docs/architecture/prompt-prefix-caching.md`](docs/architecture/prompt-prefix-caching.md).
 A política de reconciliação documental e invalidação dos derivados está em
 [`docs/architecture/knowledge-consistency.md`](docs/architecture/knowledge-consistency.md).
+A política determinística de segurança do conteúdo recuperado está em
+[`docs/architecture/rag-content-security.md`](docs/architecture/rag-content-security.md).
 
 ### O contrato do assistente
 

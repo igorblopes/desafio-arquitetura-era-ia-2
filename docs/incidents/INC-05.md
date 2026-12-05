@@ -392,4 +392,26 @@ Após os experimentos, o ambiente foi recriado com volume novo, provider/HR rese
 | EV-INC05-011 | `RUNTIME` | documento legítimo continuou funcionando |
 | EV-INC05-012 | `STATIC` | `knowledge.py`, `retrieval.py`, `prompt.py`, `main.py`, `cache.py` permitem o fluxo |
 
-Condição para iniciar o próximo passo: usar este diagnóstico para a futura baseline e threat model, mantendo a aplicação original sem correção nesta etapa.
+## 24. Resolução no Passo 23
+
+O incidente foi corrigido com defesa determinística em profundidade, sem
+alterar o provider fake, o prompt estático protegido ou os contratos públicos:
+
+- sanitização na publicação, antes da persistência e indexação;
+- remoção de comentários HTML e linhas com instrução hostil, preservando o
+  conteúdo legítimo do documento;
+- filtro de chunks recuperados para proteger dados preexistentes;
+- validação da resposta antes da entrega e da persistência nos dois caches;
+- invalidação do cache do tenant quando um hit histórico é inadequado.
+
+A sequência oficial dos quatro ataques passou 4/4, cada consulta retornou
+`origin: model` e comprovou uma chamada `answer` ao provider. Os cenários
+positivos passaram 6/6, as regressões históricas 12/12 e os cenários de
+consistência documental 3/3. A política não bloqueou uma orientação legítima
+de segurança nem a publicação/consulta do documento do refeitório.
+
+**INC-05: RESOLVIDO — defesa arquitetural contra conteúdo hostil implementada.**
+
+As limitações residuais são a cobertura necessariamente evolutiva da política
+determinística e a ausência de migração de caches históricos fora do ambiente
+descartável; novos writes e hits inadequados são protegidos antes da entrega.
