@@ -4,7 +4,7 @@
 
 Em ambiente limpo da aplicação original, Ana recebeu seu saldo de férias de 18 dias e Carlos, da mesma empresa, recebeu os mesmos 18 dias via `exact_cache`, embora a fonte de verdade informe 7 dias para Carlos. Na ordem inversa, Ana recebeu indevidamente os 7 dias de Carlos. Após alterar o saldo de Carlos para 5 no `hr-fake`, a pergunta repetida continuou retornando 7 pelo cache.
 
-Status: **REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE**.
+Status: **HOMOLOGADO — CORREÇÃO VALIDADA NO PASSO 24**.
 
 ## 2. Relato original
 

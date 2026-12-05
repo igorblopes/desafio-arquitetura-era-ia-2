@@ -6,7 +6,7 @@ O roteiro oficial foi reproduzido em dois ambientes limpos. As duas perguntas ch
 
 O controle positivo do provider mostrou que o mecanismo funciona: com prefixo estático de aproximadamente 1.440 tokens antes da variação, a segunda chamada reutilizou 1.408 tokens. Com a data/hora no início, reutilizou zero. O código original coloca a data/hora no início do `system_prompt`, antes do manual estático de 5.759 caracteres.
 
-Status: **REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE**. A perda de prompt caching é comprovada; a contribuição exata para a fatura histórica é inferida, pois a fatura não é reproduzível localmente.
+Status: **HOMOLOGADO — CORREÇÃO VALIDADA NO PASSO 24**. A perda de prompt caching foi corrigida; a contribuição exata para a fatura histórica permanece uma inferência, pois a fatura não é reproduzível localmente.
 
 ## 2. Relato original
 

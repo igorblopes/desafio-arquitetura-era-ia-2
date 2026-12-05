@@ -6,7 +6,7 @@ O incidente foi reproduzido em ambiente limpo. A pergunta pessoal de Ana chegou 
 
 O mesmo comportamento foi reproduzido isoladamente para Carlos, Bruno e Daniela. A aplicação efetiva estava em `APP_ENV=production`, mas gravou pergunta, prompt user completo e resposta no span raiz. A exportação ocorre diretamente da aplicação ao Jaeger, sem OpenTelemetry Collector.
 
-Status: **REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE**.
+Status: **HOMOLOGADO — CORREÇÃO VALIDADA NO PASSO 24**.
 
 ## 2. Relato original
 

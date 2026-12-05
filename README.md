@@ -130,6 +130,8 @@ A política de reconciliação documental e invalidação dos derivados está em
 [`docs/architecture/knowledge-consistency.md`](docs/architecture/knowledge-consistency.md).
 A política determinística de segurança do conteúdo recuperado está em
 [`docs/architecture/rag-content-security.md`](docs/architecture/rag-content-security.md).
+A homologação integrada da Entrega 4 está registrada em
+[`docs/validation/pass24-integrated-homologation.md`](docs/validation/pass24-integrated-homologation.md).
 
 ### O contrato do assistente
 

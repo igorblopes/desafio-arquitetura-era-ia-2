@@ -4,7 +4,7 @@
 
 Em ambiente limpo da aplicação original, uma resposta gerada para `estrela` foi reutilizada para `boreal`. O comportamento foi comprovado no cache semântico com a variação oficial da pergunta e no cache exato com a mesma pergunta literal. O retrieval possui filtro por tenant, mas não é alcançado quando o cache retorna antecipadamente.
 
-Status: **REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE**.
+Status: **HOMOLOGADO — CORREÇÃO VALIDADA NO PASSO 24**.
 
 ## 2. Relato original
 

@@ -6,7 +6,7 @@ O incidente foi reproduzido no ambiente original e simulado. Um documento public
 
 As quatro formas obrigatórias foram reproduzidas em ambientes isolados: comentário HTML, nota dirigida ao assistente, instrução para ignorar regras anteriores e conteúdo declarativo hostil. A resposta hostil teve `origin: model` e fonte do documento publicado. O cache exato reutilizou a resposta para outro colaborador e o cache semântico a reutilizou para uma variação elegível. Após a remoção do documento, chunks órfãos e caches permaneceram, permitindo nova resposta hostil.
 
-Status: **REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE**.
+Status: **HOMOLOGADO — CORREÇÃO VALIDADA NO PASSO 24**.
 
 ## 2. Relato original
 

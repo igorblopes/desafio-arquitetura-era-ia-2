@@ -6,7 +6,7 @@ O incidente foi reproduzido no Compose original, sem alteração funcional. Ao r
 
 Na atualização de `home-office` de R$150 para R$200, o reindexador substitui os chunks quando o hash muda, mas não invalida respostas já derivadas: a pergunta antiga continua retornando R$150 por cache, enquanto uma formulação nova pode consultar o conteúdo atualizado e retornar R$200.
 
-Status: **REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE**.
+Status: **HOMOLOGADO — CORREÇÃO VALIDADA NO PASSO 24**.
 
 ## 2. Relato original
 
