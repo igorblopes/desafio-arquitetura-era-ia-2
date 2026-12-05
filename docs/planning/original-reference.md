@@ -8,7 +8,7 @@
 | Fork | https://github.com/igorblopes/desafio-arquitetura-era-ia-2 |
 | Branch | `main` |
 | SHA original adotado | `465b4efc19c37871ea71ff9b55c522fb255d4180` |
-| SHA atual verificado | `487bca04cfbe3297d561f964d37de76417bc9860` |
+| SHA atual verificado | `3835ff9` (`3835ff9` é o commit completo publicado após esta documentação) |
 | Data da verificação | 2026-12-05 (America/Sao_Paulo) |
 | Tag `v1-baseline` | ainda não criada, conforme exigência do Passo 2 |
 
@@ -18,7 +18,7 @@ O SHA original foi obtido de `upstream/main` após `git fetch upstream`. Ele é 
 
 `origin` aponta para `https://github.com/igorblopes/desafio-arquitetura-era-ia-2.git` e `upstream` aponta para `https://github.com/devfullcycle/desafio-arquitetura-era-ia-2.git`.
 
-`origin/main` aponta para `487bca0`; `upstream/main` aponta para `465b4ef`. A diferença entre eles é exclusivamente a documentação de planejamento do Passo 1, conforme o log `487bca0 Criação de documentação e brief`.
+`origin/main` aponta para `3835ff9`; `upstream/main` aponta para `465b4ef`. A diferença entre eles é exclusivamente documentação auxiliar dos Passos 1 e 2. O commit do Passo 1 foi `487bca0 Criação de documentação e brief` e o commit deste passo é `3835ff9 docs: document environment setup and original reference`.
 
 ## Integridade verificada
 
@@ -38,4 +38,4 @@ A tag `v1-baseline` só poderá ser criada no Passo 14, após a suíte e o relat
 
 ## Estado de trabalho
 
-O ambiente operacional foi validado com o conteúdo original mais os documentos auxiliares do Passo 1. Nenhuma correção funcional ou arquitetural foi realizada. A publicação dos documentos deste Passo 2 ainda precisa ser registrada em commit e enviada ao `origin/main`.
+O ambiente operacional foi validado com o conteúdo original mais os documentos auxiliares. Nenhuma correção funcional ou arquitetural foi realizada. Os documentos deste Passo 2 foram registrados no commit `3835ff9` e enviados ao `origin/main`.
