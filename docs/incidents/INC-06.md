@@ -321,7 +321,25 @@ O comportamento development completo permanece `NOT_VERIFIED`; o controle one-sh
 - A execução completa com `APP_ENV=development` não foi realizada sem modificar/recriar a configuração original do serviço.
 - Não foram inventados trace IDs, spans ou atributos além dos observados.
 
-## 21. Status do incidente
+## 21. Atualização após integração do Collector
+
+Na Entrega 2, o caminho de exportação foi alterado para:
+
+```text
+app SDK --OTLP/HTTP--> otel-collector:4318 --OTLP/gRPC--> jaeger:4317
+```
+
+O Collector `otel/opentelemetry-collector-contrib:0.166.0` foi adicionado ao
+Compose com `batch` e `health_check`. A configuração foi aceita pelo binário
+real e uma pergunta de teste chegou ao Jaeger com o serviço
+`vereda-assistant`. Ao parar o Collector, a aplicação continuou respondendo,
+mas não houve novo trace no Jaeger, confirmando que não existe bypass direto.
+
+Esta mudança corrige o limite arquitetural de transporte, mas não corrige o
+vazamento de conteúdo: os atributos `app.prompt` e `app.answer` continuam sendo
+gerados pela aplicação e não há redaction/OTTL ou política de PII nesta etapa.
+
+## 22. Status do incidente
 
 **INC-06: REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE.**
 

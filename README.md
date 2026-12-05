@@ -94,7 +94,23 @@ Python 3.12 com FastAPI, sem framework de IA: as chamadas ao provider são HTTP 
 - `hr.py`: a detecção de pergunta pessoal e o cliente do `hr-fake`
 - `prompt.py`: o system prompt e a montagem das mensagens
 - `llm.py`: o único componente que fala com o provider
-- `telemetry.py`: a configuração do OpenTelemetry, exportando direto para o Jaeger
+- `telemetry.py`: a configuração do OpenTelemetry usada pela aplicação para exportar traces
+
+Na implementação atual, a aplicação exporta OTLP/HTTP para o serviço interno
+`otel-collector:4318`. O Collector aplica `batch` e exporta OTLP/gRPC para o
+Jaeger em `jaeger:4317`; a aplicação não possui fallback direto para o Jaeger.
+Veja a configuração e as evidências em
+[`docs/architecture/observability/collector-integration.md`](docs/architecture/observability/collector-integration.md).
+
+Para validar a configuração com o binário real e subir o ambiente:
+
+```powershell
+docker compose run --rm --no-deps otel-collector validate --config=/etc/otelcol-contrib/config.yaml
+docker compose up -d --build --wait
+```
+
+Esta entrega ainda não implementa spans por etapa, OTTL, redação de CPF/salário
+ou política de captura por ambiente; esses itens permanecem nas etapas seguintes.
 - `db.py`, `config.py`, `schemas.py`: banco, configuração e tipos
 
 O fluxo do `/ask` é: cache exato; se falhar, embedding da pergunta e cache semântico; se falhar, dados do colaborador (quando a pergunta é pessoal), busca dos trechos, chamada ao modelo e gravação da resposta nos dois caches. O histórico de mudanças da aplicação está em `app/CHANGELOG.md`.
