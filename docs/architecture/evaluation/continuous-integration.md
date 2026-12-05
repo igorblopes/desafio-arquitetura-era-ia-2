@@ -28,6 +28,7 @@ redigidos, estado do Compose, versão, commit, ambiente efetivo e saída textual
 do gate. Não são publicados `.env`, dumps de banco, traces brutos, prompts,
 embeddings ou logs indiscriminados.
 
-Ainda não há links de execuções remotas neste documento: eles só devem ser
-adicionados depois que o workflow for executado no GitHub, sem fabricar
-evidências de CI.
+As execuções remotas homologadas estão registradas em
+[`docs/validation/pass28-remote-ci.md`](../../validation/pass28-remote-ci.md),
+com os SHAs, eventos, resultados, artefatos e o PR experimental. Os links
+apontam somente para execuções efetivamente observadas no fork público.

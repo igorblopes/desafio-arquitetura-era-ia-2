@@ -138,6 +138,9 @@ A validação adversarial do gate está registrada em
 [`docs/validation/pass26-adversarial-gate.md`](docs/validation/pass26-adversarial-gate.md).
 O workflow de integração contínua está documentado em
 [`docs/architecture/evaluation/continuous-integration.md`](docs/architecture/evaluation/continuous-integration.md).
+A homologação remota do CI, incluindo uma execução aprovada na `main` e uma
+reprovada por regressão deliberada do INC-01, está em
+[`docs/validation/pass28-remote-ci.md`](docs/validation/pass28-remote-ci.md).
 
 Comando oficial do gate:
 
