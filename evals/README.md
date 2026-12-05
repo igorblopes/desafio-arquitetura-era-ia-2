@@ -94,7 +94,7 @@ após publicação e idempotência lógica de uma republicação sem mudança.
 Também cobre uma pergunta semanticamente próxima após atualização documental,
 confirmando que o cache semântico não retorna a versão antiga.
 
-Relatórios temporários ficam em `evals/reports/` e são ignorados pelo Git. Não armazenam prompts completos, CPF, salários, dumps de traces ou credenciais. A baseline histórica oficial será criada somente no Passo 14.
+Relatórios temporários ficam em `evals/reports/` e são ignorados pelo Git. Não armazenam prompts completos, CPF, salários, dumps de traces ou credenciais. A baseline histórica oficial está versionada em `evals/baselines/v1-baseline.json` e protegida pela tag `v1-baseline`; use relatórios correntes em `evals/reports/` para novas execuções.
 
 ### Baseline adversarial do INC-05
 
