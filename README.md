@@ -134,6 +134,8 @@ A homologação integrada da Entrega 4 está registrada em
 [`docs/validation/pass24-integrated-homologation.md`](docs/validation/pass24-integrated-homologation.md).
 O quality gate pareado está documentado em
 [`docs/architecture/evaluation/quality-gate.md`](docs/architecture/evaluation/quality-gate.md).
+A validação adversarial do gate está registrada em
+[`docs/validation/pass26-adversarial-gate.md`](docs/validation/pass26-adversarial-gate.md).
 
 ### O contrato do assistente
 
