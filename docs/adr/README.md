@@ -4,6 +4,9 @@ Os registros usam o template [`0000-template.md`](0000-template.md). O nível
 indica o escopo principal da responsabilidade decisória; impactos secundários
 ficam descritos no conteúdo do ADR.
 
+O [threat model](../threat-model.md) e sua [validação](../validation/threat-model-validation.md)
+consolidam as ameaças, controles e riscos residuais relacionados a estas decisões.
+
 | ADR | Título | Nível | Status | Incidentes relacionados |
 |---|---|---|---|---|
 | [0001](0001-cachear-apenas-respostas-compartilhaveis.md) | Escopar o cache por tenant e bypassar respostas pessoais | software | aceita | INC-01, INC-02 |
