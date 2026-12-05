@@ -339,9 +339,20 @@ Esta mudança corrige o limite arquitetural de transporte, mas não corrige o
 vazamento de conteúdo: os atributos `app.prompt` e `app.answer` continuam sendo
 gerados pela aplicação e não há redaction/OTTL ou política de PII nesta etapa.
 
+No Passo 16, o trace passou a representar `assistant.ask`, cache exato, embedding,
+cache semântico, retrieval, RH, construção do prompt, `llm.chat` e persistência
+dos caches quando essas operações são executadas. O span raiz registra
+`app.tenant_id` da identidade da borda e `app.origin` conforme a resposta
+pública. O span `llm.chat` registra modelo, tokens de entrada, saída e
+`cache_read` diretamente do `usage` retornado pelo provider.
+
+Os quatro cenários do dataset `instrumentation.jsonl` passaram: corporativo,
+pessoal, cache exato e cache semântico. Isso demonstra atribuição, hierarquia e
+contabilização, mas não resolve a exposição de conteúdo existente.
+
 ## 22. Status do incidente
 
-**INC-06: REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE.**
+**INC-06: CORREÇÃO EM ANDAMENTO — COLLECTOR E INSTRUMENTAÇÃO IMPLEMENTADOS; CAPTURA E REDAÇÃO PENDENTES.**
 
 Status da etapa: **APROVADO COM RESSALVAS**. A exposição foi objetivamente demonstrada em production; a ressalva é o cenário completo de development, que ficou limitado ao probe de precedência do Compose.
 

@@ -53,7 +53,9 @@ def ask(body: AskRequest,
     tenant_id = require_tenant(x_tenant_id)
     question = body.question
 
-    with telemetry.tracer.start_as_current_span("ask") as span:
+    # Este é o span canônico de negócio; os spans HTTP/infraestrutura não são
+    # usados como fonte de atribuição da resposta.
+    with telemetry.tracer.start_as_current_span("assistant.ask") as span:
         span.set_attribute("app.tenant_id", tenant_id)
         span.set_attribute("app.employee_id", x_employee_id or "")
         span.set_attribute("app.question", question)

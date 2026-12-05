@@ -101,6 +101,8 @@ Na implementação atual, a aplicação exporta OTLP/HTTP para o serviço intern
 Jaeger em `jaeger:4317`; a aplicação não possui fallback direto para o Jaeger.
 Veja a configuração e as evidências em
 [`docs/architecture/observability/collector-integration.md`](docs/architecture/observability/collector-integration.md).
+O catálogo dos spans por etapa e dos atributos GenAI está em
+[`docs/architecture/observability/instrumentation.md`](docs/architecture/observability/instrumentation.md).
 
 Para validar a configuração com o binário real e subir o ambiente:
 
@@ -109,8 +111,9 @@ docker compose run --rm --no-deps otel-collector validate --config=/etc/otelcol-
 docker compose up -d --build --wait
 ```
 
-Esta entrega ainda não implementa spans por etapa, OTTL, redação de CPF/salário
-ou política de captura por ambiente; esses itens permanecem nas etapas seguintes.
+Os spans por etapa, a atribuição de tenant/origem e os atributos GenAI de uso já
+estão implementados. OTTL, redação de CPF/salário e política de captura por
+ambiente permanecem para as etapas seguintes.
 - `db.py`, `config.py`, `schemas.py`: banco, configuração e tipos
 
 O fluxo do `/ask` é: cache exato; se falhar, embedding da pergunta e cache semântico; se falhar, dados do colaborador (quando a pergunta é pessoal), busca dos trechos, chamada ao modelo e gravação da resposta nos dois caches. O histórico de mudanças da aplicação está em `app/CHANGELOG.md`.

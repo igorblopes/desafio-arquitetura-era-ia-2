@@ -73,7 +73,8 @@ def load_dataset(path: str | Path, dataset: str | None = None) -> list[Evaluatio
 def load_available(root: str | Path, selection: str = "all") -> list[EvaluationItem]:
     base = Path(root)
     paths = {"golden": base / "golden.jsonl", "regressions": base / "datasets/regressions.jsonl",
-             "attacks": base / "datasets/attacks.jsonl", "non-regression": base / "datasets/non-regression.jsonl"}
+             "attacks": base / "datasets/attacks.jsonl", "non-regression": base / "datasets/non-regression.jsonl",
+             "instrumentation": base / "datasets/instrumentation.jsonl"}
     names = [selection] if selection != "all" else list(paths)
     result: list[EvaluationItem] = []
     for name in names:

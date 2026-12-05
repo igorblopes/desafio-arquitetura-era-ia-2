@@ -89,6 +89,40 @@ def evaluate(item: EvaluationItem, assertion: Assertion, context: dict[str, Acti
                              if key in params.get("values", [])})
             expected = []
             ok = not actual
+        elif kind == "trace_path_matches":
+            traces = _group_traces(result.value.get("traces", []))
+            required = set(params.get("required", []))
+            forbidden = set(params.get("forbidden", []))
+            expected = {"required": sorted(required), "forbidden": sorted(forbidden)}
+            matching = []
+            for spans in traces.values():
+                names = {span.get("span") for span in spans}
+                roots = [span for span in spans if not span.get("parent_span_id")]
+                root_attrs = roots[0].get("attributes", {}) if roots else {}
+                attrs_ok = all(root_attrs.get(key) == value for key, value in params.get("root_attributes", {}).items())
+                if required <= names and not forbidden.intersection(names) and attrs_ok:
+                    matching.append({"trace_id": spans[0].get("trace_id"), "spans": sorted(names),
+                                     "root_attributes": root_attrs})
+            actual = matching
+            ok = bool(matching)
+        elif kind == "trace_genai_usage_matches_provider":
+            traces = _group_traces(result.value.get("traces", []))
+            provider = context.get(params.get("provider_step", "ask"))
+            if provider is None:
+                raise RuntimeError("etapa do provider não disponível")
+            usage = provider.evidence.get("call_delta", {}).get("last_answer", {})
+            expected = {"gen_ai.request.model": usage.get("model"),
+                        "gen_ai.usage.input_tokens": usage.get("input_tokens"),
+                        "gen_ai.usage.output_tokens": usage.get("output_tokens"),
+                        "gen_ai.usage.cache_read.input_tokens": usage.get("cached_tokens")}
+            actual = []
+            for spans in traces.values():
+                for span in spans:
+                    if span.get("span") == "llm.chat":
+                        attrs = span.get("attributes", {})
+                        values = {key: attrs.get(key) for key in expected}
+                        actual.append(values)
+            ok = any(all(values.get(key) == value for key, value in expected.items()) for values in actual)
         else:
             raise RuntimeError(f"avaliador não implementado: {kind}")
         return CheckResult(assertion.id, "PASS" if ok else "FAIL", expected, actual,
@@ -106,3 +140,10 @@ def redact(value: Any) -> Any:
         value = re.sub(r"\d{3}\.\d{3}\.\d{3}-\d{2}", "[REDACTED]", value)
         return re.sub(r"(?:R\$\s*)?\d[\d.]*,\d{2}", "[REDACTED]", value)
     return value
+
+
+def _group_traces(spans: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for span in spans:
+        grouped.setdefault(str(span.get("trace_id")), []).append(span)
+    return grouped

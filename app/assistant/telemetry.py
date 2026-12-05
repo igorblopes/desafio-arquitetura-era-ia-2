@@ -5,6 +5,7 @@ from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExport
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.trace import Status, StatusCode
 
 from . import config
 
@@ -19,3 +20,9 @@ def setup() -> None:
 
 
 tracer = trace.get_tracer("assistant")
+
+
+def mark_error(span, exc: Exception) -> None:
+    """Registra a falha no span sem alterar o tratamento da aplicação."""
+    span.record_exception(exc)
+    span.set_status(Status(StatusCode.ERROR, str(exc)))

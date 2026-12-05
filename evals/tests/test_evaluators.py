@@ -58,6 +58,38 @@ class EvaluatorTests(unittest.TestCase):
                          self.result({"answer": "safe", "sources": [], "origin": "exact_cache"}), {})
         self.assertEqual(check.status, "FAIL")
 
+    def test_trace_path_requires_spans_and_root_attributes(self):
+        spans = [
+            {"trace_id": "t1", "span": "assistant.ask", "parent_span_id": None,
+             "attributes": {"app.tenant_id": "estrela", "app.origin": "model"}},
+            {"trace_id": "t1", "span": "cache.exact.lookup", "parent_span_id": "root", "attributes": {}},
+            {"trace_id": "t1", "span": "llm.chat", "parent_span_id": "root", "attributes": {}},
+        ]
+        context = {"traces": ActionResult("traces", "query_traces", "OK",
+                                            {"traces": spans}, evidence={"trace_count": 1})}
+        check = evaluate(self.item, Assertion("path", "trace_path_matches",
+                                              {"required": ["assistant.ask", "llm.chat"],
+                                               "root_attributes": {"app.tenant_id": "estrela"}}, "traces"),
+                         context, {})
+        self.assertEqual(check.status, "PASS")
+
+    def test_trace_usage_matches_provider_call(self):
+        spans = [{"trace_id": "t1", "span": "llm.chat", "parent_span_id": "root",
+                  "attributes": {"gen_ai.request.model": "gpt-fake-large",
+                                  "gen_ai.usage.input_tokens": 1200,
+                                  "gen_ai.usage.output_tokens": 24,
+                                  "gen_ai.usage.cache_read.input_tokens": 1024}}]
+        context = {
+            "ask": ActionResult("ask", "ask", "OK", {}, evidence={"call_delta": {
+                "last_answer": {"model": "gpt-fake-large", "input_tokens": 1200,
+                                 "output_tokens": 24, "cached_tokens": 1024}}}),
+            "traces": ActionResult("traces", "query_traces", "OK", {"traces": spans},
+                                    evidence={"trace_count": 1}),
+        }
+        check = evaluate(self.item, Assertion("usage", "trace_genai_usage_matches_provider",
+                                              {"provider_step": "ask"}, "traces"), context, {})
+        self.assertEqual(check.status, "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

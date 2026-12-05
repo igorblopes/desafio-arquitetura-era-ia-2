@@ -313,3 +313,15 @@ Status da etapa: **APROVADO COM RESSALVAS**. A aplicação original permaneceu i
 | EV-INC04-007 | `TELEMETRY`/`NOT_VERIFIED` | Jaeger confirmou spans, mas não cache-read nem system prompt |
 
 Próximo passo: usar este diagnóstico para testes e futura decisão, sem tratar a economia projetada como resultado de uma correção.
+
+## 22. Atualização de observabilidade — Passo 16
+
+O span `llm.chat` agora registra `gen_ai.usage.input_tokens`,
+`gen_ai.usage.output_tokens` e `gen_ai.usage.cache_read.input_tokens` a partir
+do `usage` efetivamente retornado pelo provider. O dataset de instrumentação
+compara esses valores com `/admin/calls` e passou nos cenários corporativo e
+pessoal.
+
+Isso torna o prompt caching mensurável no Jaeger. Não altera o prompt, o
+provider, o threshold ou a eficiência do prefixo; portanto, o INC-04 continua
+diagnosticado e não corrigido.

@@ -24,9 +24,15 @@ class JaegerClient:
     def poll_traces(self, service: str, timeout_s: float = 5.0, interval_s: float = .25) -> list[dict]:
         deadline = time.monotonic() + timeout_s
         last: list[dict] = []
+        first_seen: float | None = None
         while time.monotonic() < deadline:
             last = self.traces(service)
             if last:
-                return last
+                first_seen = first_seen or time.monotonic()
+                # OTel BatchSpanProcessor pode exportar os spans de uma mesma
+                # requisição em lotes sucessivos. Aguarde um pequeno settle
+                # para não avaliar um trace parcial.
+                if time.monotonic() - first_seen >= 2.0:
+                    return self.traces(service)
             time.sleep(interval_s)
         return last

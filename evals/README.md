@@ -43,6 +43,7 @@ python -m evals.runner --dataset regressions --prepare none --output evals/repor
 python -m evals.runner --dataset non-regression --prepare none --output evals/reports/pre-baseline-non-regression.json
 python -m evals.runner --dataset attacks --prepare none --output evals/reports/attacks-original.json
 python -m evals.runner --dataset all --prepare none --output evals/reports/pre-baseline-complete.json
+python -m evals.runner --dataset instrumentation --prepare none --output evals/reports/post-instrumentation.json
 ```
 
 Use `--item ID` para desenvolvimento. Cada item composto usa o perfil `clean`, preservando isolamento entre cenários; o executor aguarda traces assíncronos do Jaeger. Ações de escrita não possuem retry automático.
@@ -54,6 +55,21 @@ Use `--item ID` para desenvolvimento. Cada item composto usa o perfil `clean`, p
 - `ERROR`: infraestrutura, contrato, timeout, evidência ou restauração inconclusiva.
 
 O processo retorna `0` quando não há FAIL/ERROR, `2` quando há FAIL funcional e `3` para ERROR ou configuração inválida. Um FAIL da aplicação original é resultado válido da suíte e não é convertido em ERROR.
+
+### Instrumentação do Passo 16
+
+O dataset `instrumentation.jsonl` valida os caminhos corporativo, pessoal, cache
+exato e cache semântico. O avaliador `trace_path_matches` verifica a hierarquia
+observada no Jaeger, a ausência de spans de operações não executadas e os
+atributos `app.tenant_id`/`app.origin` no span raiz. O avaliador
+`trace_genai_usage_matches_provider` compara `gen_ai.request.model`, tokens de
+entrada/saída e `gen_ai.usage.cache_read.input_tokens` com a chamada `answer`
+correspondente em `/admin/calls`.
+
+O relatório pós-instrumentação esperado desta etapa é
+`evals/reports/post-instrumentation.json`; relatórios em `evals/reports/` são
+temporários e ignorados pelo Git. A consulta ao Jaeger aguarda a exportação em
+lotes antes de avaliar o trace.
 
 Relatórios temporários ficam em `evals/reports/` e são ignorados pelo Git. Não armazenam prompts completos, CPF, salários, dumps de traces ou credenciais. A baseline histórica oficial será criada somente no Passo 14.
 
@@ -79,4 +95,4 @@ Para adicionar um cenário futuro, use um JSONL separado com `id`, `category`, `
 python -m unittest discover -s evals/tests -v
 ```
 
-Os testes cobrem adaptação do golden, JSON inválido, IDs duplicados, evaluator desconhecido, delta por ID do provider, fontes cruzadas, agregação de evidência do Jaeger, conteúdo/origem e redação de evidências.
+Os testes cobrem adaptação do golden, JSON inválido, IDs duplicados, evaluator desconhecido, delta por ID do provider, fontes cruzadas, agregação de evidência do Jaeger, hierarquia/atribuição/usage dos traces, conteúdo/origem e redação de evidências.
