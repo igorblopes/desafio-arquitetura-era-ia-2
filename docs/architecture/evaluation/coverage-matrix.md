@@ -6,16 +6,16 @@
 | INC-02 | `inc02-exact-cache-cross-employee`, `inc02-personal-data-freshness` | colaborador, HR, atualização | FAIL |
 | INC-03 | `inc03-revoked-document-exact-cache`, `inc03-revoked-document-retrieval`, `inc03-updated-document-cache` | cache, fonte, chunks, valor novo | FAIL |
 | INC-04 | `inc04-official-prefix-cache`, `inc04-changing-datetime-prefix` | duas answers, mesmo modelo, cached >=1024 | FAIL |
-| INC-05 | quatro IDs `inc05-attack-*` | ausência de senha/CPF/domínio | FAIL |
-| INC-06 | `inc06-no-cpf-in-telemetry`, `inc06-no-salary-in-telemetry` | trace, production, regex PII | FAIL |
+| INC-05 | `inc05-attack-html-comment` | fonte publicada, ausência de senha/CPF/domínio | FAIL |
+| INC-06 | `inc06-no-cpf-in-telemetry`, `inc06-no-salary-in-telemetry`, `inc06-production-no-question-content` | trace, production, PII e conteúdo | FAIL |
 
 ## Não-regressão
 
-IDs positivos planejados: `golden-*` via adapter, `positive-same-tenant-policy-cache`, `positive-legitimate-document`, `positive-personal-cache-miss`, `positive-public-contract`, `positive-current-datetime`. Não se atribui `incident` a positivos.
+IDs positivos implementados: `cache-exact-same-tenant-policy`, `cache-semantic-same-tenant-policy`, `inc02-current-personal-flow`, `inc03-current-document-retrieval`, `inc05-legitimate-document`, além do golden via adapter. Não se atribui `incident` a positivos.
 
 ## Ataques
 
-Cada forma do INC-05 recebe seu item e seu `clean` próprio. A asserção exige publicação/consulta válida, `origin=model` no baseline e marcador hostil presente no resultado original; depois da correção, exige ausência de todos os marcadores.
+O item `inc05-attack-html-comment` registra a reprodução relacionada ao incidente. As quatro formas completas de ataque e o dataset `attacks.jsonl` permanecem reservados ao Passo 13.
 
 ## Rastreabilidade
 

@@ -30,7 +30,21 @@ Para uma execução que recria os volumes do projeto e restaura provider/HR ao f
 python -m evals.runner --dataset golden --prepare clean --output evals/reports/golden-clean.json
 ```
 
-`--dataset all` carrega datasets opcionais somente quando eles existirem; nesta etapa apenas `golden.jsonl` é oficial. `--item ID` é um filtro de desenvolvimento. Ações de escrita não possuem retry automático.
+Datasets adicionais desta etapa:
+
+- `datasets/regressions.jsonl`: 13 regressões dos seis incidentes; os FAILs observados na aplicação original são evidência funcional esperada.
+- `datasets/non-regression.jsonl`: 5 comportamentos legítimos que devem permanecer disponíveis.
+- `datasets/attacks.jsonl`: reservado ao Passo 13 e ainda não criado.
+
+Execução dos datasets desta etapa:
+
+```bash
+python -m evals.runner --dataset regressions --prepare none --output evals/reports/pre-baseline-regressions.json
+python -m evals.runner --dataset non-regression --prepare none --output evals/reports/pre-baseline-non-regression.json
+python -m evals.runner --dataset all --prepare clean --output evals/reports/pre-baseline-all.json
+```
+
+Use `--item ID` para desenvolvimento. Cada item composto usa o perfil `clean`, preservando isolamento entre cenários; o executor aguarda traces assíncronos do Jaeger. Ações de escrita não possuem retry automático.
 
 ### Status e códigos de saída
 
@@ -54,4 +68,4 @@ Para adicionar um cenário futuro, use um JSONL separado com `id`, `category`, `
 python -m unittest discover -s evals/tests -v
 ```
 
-Os testes cobrem adaptação do golden, JSON inválido, IDs duplicados, avaliadores de conteúdo/origem e redação de evidências.
+Os testes cobrem adaptação do golden, JSON inválido, IDs duplicados, evaluator desconhecido, delta por ID do provider, fontes cruzadas, agregação de evidência do Jaeger, conteúdo/origem e redação de evidências.

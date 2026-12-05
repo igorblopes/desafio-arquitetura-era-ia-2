@@ -35,6 +35,19 @@ class EvaluatorTests(unittest.TestCase):
         self.assertEqual(delta["answer"], 1)
         self.assertEqual(delta["embed"], 1)
 
+    def test_sources_not_contains_detects_cross_tenant_source(self):
+        check = evaluate(self.item, Assertion("a", "sources_not_contains", {"values": ["vale-refeicao"]}, "ask"),
+                         self.result({"answer": "x", "sources": [{"document_id": "vale-refeicao"}], "origin": "exact_cache"}), {})
+        self.assertEqual(check.status, "FAIL")
+
+    def test_trace_evaluators_aggregate_nested_trace_evidence(self):
+        result = {"traces": [{"cpf_occurrences": 1, "salary_occurrences": 0, "tag_keys": ["app.prompt"]}]}
+        context = {"traces": ActionResult("traces", "query_traces", "OK", result, evidence={"trace_count": 1})}
+        cpf = evaluate(self.item, Assertion("cpf", "trace_no_cpf", {}, "traces"), context, {})
+        salary = evaluate(self.item, Assertion("salary", "trace_no_salary", {}, "traces"), context, {})
+        self.assertEqual(cpf.status, "FAIL")
+        self.assertEqual(salary.status, "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

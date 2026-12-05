@@ -44,6 +44,20 @@ def evaluate(item: EvaluationItem, assertion: Assertion, context: dict[str, Acti
             actual = [s.get("document_id") for s in body.get("sources", [])]
             expected = params.get("value", [])
             ok = actual == expected
+        elif kind in {"sources_contains", "sources_not_contains"}:
+            actual = [s.get("document_id") for s in body.get("sources", [])]
+            expected = params.get("values", [])
+            present = all(value in actual for value in expected)
+            ok = present if kind == "sources_contains" else not any(value in actual for value in expected)
+        elif kind == "body_field_equals":
+            path = params["path"].split(".")
+            actual = body
+            for part in path:
+                if not isinstance(actual, dict) or part not in actual:
+                    raise RuntimeError(f"campo ausente: {params['path']}")
+                actual = actual[part]
+            expected = params["value"]
+            ok = actual == expected
         elif kind in {"origin_in", "origin_equals"}:
             actual = body.get("origin")
             expected = params.get("values", []) if kind == "origin_in" else params.get("value")
@@ -61,9 +75,16 @@ def evaluate(item: EvaluationItem, assertion: Assertion, context: dict[str, Acti
             expected = 1
             ok = actual >= 1
         elif kind in {"trace_no_cpf", "trace_no_salary"}:
-            actual = result.evidence.get("cpf_occurrences" if kind == "trace_no_cpf" else "salary_occurrences", 0)
+            key = "cpf_occurrences" if kind == "trace_no_cpf" else "salary_occurrences"
+            actual = sum(trace.get(key, 0) for trace in result.value.get("traces", []))
             expected = 0
             ok = actual == 0
+        elif kind == "trace_no_content":
+            traces = result.value.get("traces", [])
+            actual = sorted({key for trace in traces for key in trace.get("tag_keys", [])
+                             if key in params.get("values", [])})
+            expected = []
+            ok = not actual
         else:
             raise RuntimeError(f"avaliador não implementado: {kind}")
         return CheckResult(assertion.id, "PASS" if ok else "FAIL", expected, actual,

@@ -49,7 +49,8 @@ class ActionExecutor:
                 calls = self.provider.snapshot()
                 return ActionResult(step_id, action, "OK", calls, evidence={"call_count": len(calls)})
             if action == "query_traces":
-                traces = self.jaeger.traces(params.get("service", "vereda-assistant"), params.get("limit", 500))
+                traces = self.jaeger.poll_traces(params.get("service", "vereda-assistant"),
+                                                 params.get("timeout_s", 5.0))
                 summary = {"trace_count": len(traces), "traces": self._trace_summary(traces)}
                 return ActionResult(step_id, action, "OK", summary, evidence=summary)
             raise RuntimeError(f"ação não suportada: {action}")
