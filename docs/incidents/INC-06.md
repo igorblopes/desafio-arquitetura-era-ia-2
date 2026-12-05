@@ -392,6 +392,26 @@ foi redigido, comprovando que a proteção não depende apenas da aplicação.
 Status intermediário: **CORREÇÃO IMPLEMENTADA — HOMOLOGAÇÃO INTEGRADA PENDENTE**.
 O INC-06 só será declarado resolvido após o Passo 18.
 
+## 24. Homologação final — Passo 18
+
+A homologação foi executada no commit `e5de5ebe6e7fe046f3c3394f8dcf6b573674b9c7`.
+Os ambientes `production` e `development` foram recriados de forma independente.
+Production não capturou conteúdo; development preservou mensagens system/user e
+data/hora; em ambos os ambientes CPF e salário tiveram contagem zero no Jaeger.
+
+O Collector foi validado pelo binário real e por span sintético enviado
+diretamente ao receiver. O span chegou ao Jaeger sem os valores originais e com
+os marcadores de redação, preservando os atributos operacionais.
+
+Os relatórios de privacidade e instrumentação passaram integralmente. A suíte
+integral repetida apresentou 39 itens, 26 PASS, 13 FAIL e 0 ERROR. Os 30 itens
+históricos fora do INC-06 permaneceram iguais à baseline; os três checks
+históricos de privacidade do INC-06 passaram.
+
+**INC-06: RESOLVIDO — HOMOLOGAÇÃO INTEGRADA CONCLUÍDA.**
+
+Evidências detalhadas: `docs/architecture/observability/inc06-validation.md`.
+
 ## Auditoria de encerramento da Entrega 1
 
 Os seis documentos existem:
