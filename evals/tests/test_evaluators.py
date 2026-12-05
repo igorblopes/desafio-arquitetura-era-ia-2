@@ -35,6 +35,14 @@ class EvaluatorTests(unittest.TestCase):
         self.assertEqual(delta["answer"], 1)
         self.assertEqual(delta["embed"], 1)
 
+    def test_cached_tokens_evaluator_reads_provider_answer_delta(self):
+        context = {"ask": ActionResult("ask", "ask", "OK", {}, evidence={
+            "call_delta": {"last_answer": {"cached_tokens": 1408}}
+        })}
+        check = evaluate(self.item, Assertion("cache", "provider_cached_tokens_gte",
+                                              {"value": 1024}, "ask"), context, {})
+        self.assertEqual(check.status, "PASS")
+
     def test_sources_not_contains_detects_cross_tenant_source(self):
         check = evaluate(self.item, Assertion("a", "sources_not_contains", {"values": ["vale-refeicao"]}, "ask"),
                          self.result({"answer": "x", "sources": [{"document_id": "vale-refeicao"}], "origin": "exact_cache"}), {})

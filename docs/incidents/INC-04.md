@@ -325,3 +325,27 @@ pessoal.
 Isso torna o prompt caching mensurável no Jaeger. Não altera o prompt, o
 provider, o threshold ou a eficiência do prefixo; portanto, o INC-04 continua
 diagnosticado e não corrigido.
+
+## 23. Atualização após o Passo 21
+
+**RESOLVIDO — prefix caching recuperado com data/hora dinâmica preservada.**
+
+O `MANUAL` estático agora precede `Data e hora atual: ...` no system prompt.
+Empresa, pergunta, contexto documental e contexto pessoal continuam no user
+message; nenhuma informação temporal foi removida ou congelada.
+
+Na referência pré-correção, as chamadas oficiais tiveram 1.657/1.643 tokens de
+entrada, `cached_tokens=0/0` e custos US$ 0,0044925/US$ 0,0045175. Após a
+correção, permaneceram duas chamadas `answer` distintas com `origin=model` e a
+segunda passou a registrar 1.408 tokens cacheados, custo US$ 0,0013495. A
+redução observada da segunda chamada foi 70,10%; no par completo, 35,16%.
+
+O relatório histórico do INC-04 passou 2/2 após a correção. A suíte de
+regressões passou 9/12, com os três FAIL restantes pertencentes exclusivamente
+ao INC-03. O avaliador `provider_cached_tokens_gte` também foi corrigido para
+ler o caminho real `evidence.call_delta.last_answer.cached_tokens`, e recebeu
+teste unitário.
+
+O provider-fake, seus preços, tokenização, janela, blocos, modelo e registros
+administrativos não foram alterados. A arquitetura e as limitações estão em
+[`docs/architecture/prompt-prefix-caching.md`](../architecture/prompt-prefix-caching.md).

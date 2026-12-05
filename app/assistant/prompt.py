@@ -63,9 +63,10 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 """
 
 
-def system_prompt() -> str:
-    now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
+def system_prompt(now: datetime | None = None) -> str:
+    """Mantém as instruções estáveis antes do dado temporal dinâmico."""
+    current = (now or datetime.now(BRT)).isoformat()
+    return f"{MANUAL}\n\nData e hora atual: {current}\n"
 
 
 def employee_block(employee: dict) -> str:

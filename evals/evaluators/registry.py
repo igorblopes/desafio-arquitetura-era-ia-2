@@ -71,7 +71,7 @@ def evaluate(item: EvaluationItem, assertion: Assertion, context: dict[str, Acti
             expected = params.get("value", 0)
             ok = actual == expected
         elif kind == "provider_cached_tokens_gte":
-            actual = result.evidence.get("last_answer", {}).get("cached_tokens", 0)
+            actual = result.evidence.get("call_delta", {}).get("last_answer", {}).get("cached_tokens", 0)
             expected = params["value"]
             ok = actual >= expected
         elif kind == "trace_exists":
