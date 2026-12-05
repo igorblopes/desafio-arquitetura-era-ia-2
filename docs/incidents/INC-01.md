@@ -231,3 +231,23 @@ Pendente. Título sugerido: **Isolamento multi-tenant e política de reutilizaç
 **REPRODUZIDO E DIAGNOSTICADO — CORREÇÃO PENDENTE**.
 
 Nenhuma alteração funcional foi feita. A aplicação, os caches e o threshold permanecem originais.
+
+## 18. Atualização após o Passo 19
+
+**RESOLVIDO — isolamento multi-tenant dos caches exato e semântico.**
+
+O tenant autenticado pela borda agora é obrigatório em toda leitura e escrita de
+cache. `answer_cache` usa `tenant_id` com chave primária composta
+`(tenant_id, cache_key)`. `semantic_cache` persiste `tenant_id` e filtra os
+candidatos antes da ordenação por distância vetorial. O threshold semântico
+`0.92`, os embeddings, o contrato público e a observabilidade foram mantidos.
+
+Os cenários de ordem oficial, ordem inversa e coexistência entre tenants
+passaram em repetição independente (3/3). O cache continua reutilizável dentro
+do mesmo tenant; cache pessoal por colaborador e invalidação por documentos
+permanecem fora deste passo, conforme INC-02/INC-03.
+
+O schema legado sem tenant é descartado na inicialização, pois não há forma
+confiável de atribuir retrospectivamente a resposta a uma empresa. O registro
+detalhado da decisão está em
+[`docs/architecture/cache-tenant-isolation.md`](../architecture/cache-tenant-isolation.md).

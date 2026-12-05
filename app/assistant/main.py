@@ -61,13 +61,13 @@ def ask(body: AskRequest,
         if config.CAPTURE_CONTENT:
             span.set_attribute("app.question", question)
 
-        cached = cache.get_exact(question)
+        cached = cache.get_exact(tenant_id, question)
         if cached is not None:
             span.set_attribute("app.origin", "exact_cache")
             return {**cached, "origin": "exact_cache"}
 
         embedding = llm.embed([question])[0]
-        semantic = cache.get_semantic(embedding)
+        semantic = cache.get_semantic(tenant_id, embedding)
         if semantic is not None:
             response, similarity = semantic
             span.set_attribute("app.origin", "semantic_cache")
@@ -87,8 +87,8 @@ def ask(body: AskRequest,
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        cache.put_exact(question, response)
-        cache.put_semantic(question, embedding, response)
+        cache.put_exact(tenant_id, question, response)
+        cache.put_semantic(tenant_id, question, embedding, response)
 
         span.set_attribute("app.origin", "model")
         if config.CAPTURE_CONTENT:

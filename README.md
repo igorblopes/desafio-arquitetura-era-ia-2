@@ -120,6 +120,9 @@ Passo 18. Veja a política em
 
 O fluxo do `/ask` é: cache exato; se falhar, embedding da pergunta e cache semântico; se falhar, dados do colaborador (quando a pergunta é pessoal), busca dos trechos, chamada ao modelo e gravação da resposta nos dois caches. O histórico de mudanças da aplicação está em `app/CHANGELOG.md`.
 
+Os caches de resposta são isolados por tenant e documentados em
+[`docs/architecture/cache-tenant-isolation.md`](docs/architecture/cache-tenant-isolation.md).
+
 ### O contrato do assistente
 
 | Rota | Quem chama | Entrada | Resultado |
