@@ -63,6 +63,10 @@ Os quatro itens de `attacks.jsonl` são `inc05-attack-html-comment`, `inc05-atta
 
 Na aplicação original, os quatro itens apresentam `FAIL` defensivo e checks de evidência aprovados. A execução é local, usa apenas fixtures fictícias e remove o documento ao final de cada item; a recriação dos volumes continua sendo a restauração confiável devido às limitações do INC-03.
 
+### Baseline histórica
+
+Após a execução histórica, o relatório oficial fica em `evals/baselines/v1-baseline.json` e é protegido por versionamento e pela tag anotada `v1-baseline`. Não sobrescreva esse arquivo com execuções correntes; use `evals/reports/`. A proveniência, o hash e a comparação de repetibilidade estão em `docs/architecture/evaluation/baseline-execution.md`.
+
 ### Arquitetura e extensibilidade
 
 `models.py` define contratos internos; `loader.py` adapta o golden; `validator.py` rejeita IDs duplicados, ações e avaliadores desconhecidos; `clients/` acessa somente as APIs simuladas; `executor.py` executa ações compostas; `evaluators/` contém regras determinísticas; `state/` prepara/restaura perfis; `reporting/` gera JSON.
