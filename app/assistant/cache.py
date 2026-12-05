@@ -29,8 +29,8 @@ def get_exact(tenant_id: str, question: str) -> dict | None:
         span.set_attribute("app.tenant_id", tenant_id)
         try:
             with db.connect() as conn:
-                row = conn.execute("SELECT response FROM answer_cache WHERE tenant_id = %s AND cache_key = %s",
-                                   (tenant_id, exact_key(question))).fetchone()
+                row = conn.execute("SELECT response FROM answer_cache WHERE cache_key = %s",
+                                   (exact_key(question),)).fetchone()
             span.set_attribute("app.cache.hit", row is not None)
             return row[0] if row else None
         except Exception as exc:
@@ -64,8 +64,8 @@ def get_semantic(tenant_id: str, embedding: list[float]) -> tuple[dict, float] |
             with db.connect() as conn:
                 row = conn.execute(
                     "SELECT response, 1 - (embedding <=> %s::vector) AS similarity FROM semantic_cache "
-                    "WHERE tenant_id = %s ORDER BY embedding <=> %s::vector LIMIT 1",
-                    (db.vector_literal(embedding), tenant_id, db.vector_literal(embedding)),
+                    "ORDER BY embedding <=> %s::vector LIMIT 1",
+                    (db.vector_literal(embedding), db.vector_literal(embedding)),
                 ).fetchone()
             hit = bool(row and row[1] >= config.SEMANTIC_CACHE_THRESHOLD)
             span.set_attribute("app.cache.hit", hit)
