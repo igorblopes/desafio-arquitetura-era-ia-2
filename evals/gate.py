@@ -260,6 +260,8 @@ def run_gate(root: Path, baseline_path: Path, output_path: Path, prepare: str, e
     baseline = _read_json(baseline_path, "baseline")
     items = _inventory(load_available(root / "evals", "all"))
     run_id = str(uuid.uuid4())
+    current_output = output_path.with_name(f"{output_path.stem}-current.json")
+    current_output.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(prefix="vereda-gate-") as temp_dir:
         current_path = Path(temp_dir) / "current.json"
         command = [sys.executable, "-m", "evals.runner", "--root", str(root), "--dataset", "all",
@@ -270,13 +272,14 @@ def run_gate(root: Path, baseline_path: Path, output_path: Path, prepare: str, e
         report_base = {"schema_version": GATE_SCHEMA, "run_id": run_id,
                        "baseline": {"path": str(baseline_path), "sha256": _sha256(baseline_path),
                                     "evaluation_count": len(baseline.get("results", []))},
-                       "current_evaluation": {"report_path": str(current_path), "evaluation_count": 0},
+                       "current_evaluation": {"report_path": str(current_output), "evaluation_count": 0},
                        "summary": {}, "decision": {}, "paired_results": [],
                        "non_blocking_findings": [], "execution": execution}
         try:
             if process.returncode not in {0, 2}:
                 raise GateError(f"executor terminou com erro operacional (exit code {process.returncode})")
             current = _read_json(current_path, "relatório atual")
+            _write_atomic(current_output, current)
             comparison = compare_reports(baseline, current, items, candidate_commit)
             report_base["current_evaluation"].update({"run_id": current.get("run_id"),
                                                        "application_commit": current.get("git_commit"),

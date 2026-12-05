@@ -136,6 +136,14 @@ O quality gate pareado está documentado em
 [`docs/architecture/evaluation/quality-gate.md`](docs/architecture/evaluation/quality-gate.md).
 A validação adversarial do gate está registrada em
 [`docs/validation/pass26-adversarial-gate.md`](docs/validation/pass26-adversarial-gate.md).
+O workflow de integração contínua está documentado em
+[`docs/architecture/evaluation/continuous-integration.md`](docs/architecture/evaluation/continuous-integration.md).
+
+Comando oficial do gate:
+
+```bash
+python -m evals.gate --root . --environment production
+```
 
 ### O contrato do assistente
 

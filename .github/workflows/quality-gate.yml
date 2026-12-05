@@ -1,0 +1,158 @@
+name: Vereda RH quality gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Integrated quality gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      COMPOSE_PROJECT_NAME: vereda-quality-${{ github.run_id }}
+      APP_ENV: production
+
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Install evaluation dependencies
+        run: python -m pip install --requirement app/requirements.txt
+
+      - name: Validate repository integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python --version
+          docker --version
+          docker compose version
+          git --version
+          git status --short
+          test -f .env.example
+          test -f evals/baselines/v1-baseline.json
+          test -f evals/golden.jsonl
+          git diff --exit-code v1-baseline -- evals/baselines/v1-baseline.json
+          original_sha=141ee20edac3599722c4b55197f90d4b4a42e0cd
+          git diff --exit-code "$original_sha" v1-baseline -- app/
+          git diff --exit-code "$original_sha" -- provider-fake/ hr-fake/ edge/ incidents/ app/knowledge_base/
+
+      - name: Run isolated tests
+        run: python -m unittest discover -s evals/tests -v
+
+      - name: Prepare versioned environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          grep -q '^APP_ENV=production$' .env
+
+      - name: Provision Docker Compose
+        run: docker compose up -d --build --wait
+
+      - name: Validate readiness and reset simulators
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose ps
+          curl --fail --silent --show-error http://localhost:8000/health
+          curl --fail --silent --show-error http://localhost:16686/api/services
+          test "$(docker compose exec -T app printenv APP_ENV | tr -d '\r\n')" = production
+          curl --fail --silent --show-error -X POST http://localhost:8090/admin/reset
+          curl --fail --silent --show-error -X POST http://localhost:8091/admin/reset
+
+      - name: Execute official quality gate
+        shell: bash
+        run: |
+          set -o pipefail
+          set +e
+          python -m evals.gate --root . --environment production 2>&1 | tee gate-output.log
+          gate_status=${PIPESTATUS[0]}
+          printf '%s\n' "$gate_status" > gate-exit-code.txt
+          exit "$gate_status"
+
+      - name: Write job summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          summary = Path("evals/reports/quality-gate.json")
+          output = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          if not summary.exists():
+              output.write_text("# Vereda RH — Quality Gate\n\nRelatório do gate não foi produzido.\n", encoding="utf-8")
+          else:
+              report = json.loads(summary.read_text(encoding="utf-8"))
+              decision = report.get("decision", {})
+              counts = report.get("summary", {})
+              violations = decision.get("violations", [])
+              lines = [
+                  "# Vereda RH — Quality Gate", "",
+                  f"- Decisão: **{decision.get('status', 'UNKNOWN')}**",
+                  f"- Commit: `{report.get('current_evaluation', {}).get('application_commit', 'unknown')}`",
+                  f"- Baseline: `{report.get('baseline', {}).get('path', 'unknown')}`", "",
+                  "## Resumo", "", "| Métrica | Valor |", "|---|---:|",
+              ]
+              lines.extend(f"| {key} | {value} |" for key, value in sorted(counts.items()))
+              lines.extend(["", "## Violações", ""])
+              if violations:
+                  lines.extend(["| Regra | Item | Baseline | Atual | Motivo |", "|---|---|---|---|---|"])
+                  lines.extend(
+                      f"| {v.get('rule')} | {v.get('evaluation_id') or '-'} | {v.get('baseline_status') or '-'} | "
+                      f"{v.get('current_status') or '-'} | {v.get('message')} |" for v in violations
+                  )
+              else:
+                  lines.append("Nenhuma violação registrada.")
+              output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Collect safe evidence
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set +e
+          mkdir -p ci-evidence
+          docker compose ps > ci-evidence/compose-ps.txt 2>&1
+          docker compose exec -T app printenv APP_ENV > ci-evidence/app-env.txt 2>&1
+          git rev-parse HEAD > ci-evidence/commit.txt
+          git describe --tags --always > ci-evidence/version.txt
+          cp .env.example ci-evidence/env-example.txt
+          cp gate-output.log ci-evidence/gate-output.log 2>/dev/null || true
+          cp gate-exit-code.txt ci-evidence/gate-exit-code.txt 2>/dev/null || true
+
+      - name: Upload quality evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-gate-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            evals/reports/quality-gate.json
+            evals/reports/quality-gate-current.json
+            ci-evidence/
+
+      - name: Cleanup infrastructure
+        if: ${{ always() }}
+        run: docker compose down -v --remove-orphans
