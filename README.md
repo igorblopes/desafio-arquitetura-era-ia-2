@@ -159,7 +159,7 @@ Para investigar uma resposta, compare `answer`, `origin`, `sources`, chamadas do
 
 O projeto não comprova autenticação real, ACL/retenção do Jaeger, permission-aware vector store, resistência a toda prompt injection, branch protection ou segurança universal. Consulte [gaps e pendências](docs/traceability/gaps-and-pending-items.md) e o [threat model](docs/threat-model.md).
 
-O candidato está na branch `main`. A tag `v1-baseline` permanece em `5438a096900ebc79d15015de7b8ab0a02a66b7d3`; a baseline tem SHA-256 `d6a660e1152b11fb04bed956447412a526695b90`. O Passo 32 altera documentação, sem alterar `provider-fake/`, `hr-fake/`, `edge/`, `incidents/`, `app/knowledge_base/`, a baseline ou a aplicação histórica.
+O candidato está na branch `main`. A tag `v1-baseline` permanece em `5438a096900ebc79d15015de7b8ab0a02a66b7d3`; a baseline tem SHA-256 canônico `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156`. O Passo 32 altera documentação, sem alterar `provider-fake/`, `hr-fake/`, `edge/`, `incidents/`, `app/knowledge_base/`, a baseline ou a aplicação histórica.
 
 ## Governança e referências
 

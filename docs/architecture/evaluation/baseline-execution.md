@@ -92,7 +92,14 @@ O relatório foi gerado pelo runner, sem edição manual de status ou resultados
 
 ## 17. SHA-256 do relatório
 
-`FF6811C43D621CACB54F0BB17988FACAAE677F57E86E4BEAF5A4A2B9F89490D1`
+Registro histórico do Passo 14: `FF6811C43D621CACB54F0BB17988FACAAE677F57E86E4BEAF5A4A2B9F89490D1`.
+
+Auditoria do Passo 33: o SHA-256 canônico do blob Git de
+`v1-baseline:evals/baselines/v1-baseline.json` é
+`A26C264162CA98BCB54344B47AC6D8DBFFB55696709BF034787B4518A82DB156`.
+O valor histórico acima é preservado como registro original e não é usado
+como fingerprint atual; a diferença foi classificada como inconsistência
+documental histórica, não como alteração do arquivo.
 
 ## 18. Estratégia de imutabilidade
 

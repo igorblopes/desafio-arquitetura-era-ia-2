@@ -3,7 +3,7 @@
 | ID | Evidência | Proveniência/versão | Sustenta | Limitação |
 |---|---|---|---|---|
 | EV-001 | README original | `141ee20` / `git show` | requisitos, restrições, roteiro | fonte histórica, não README atual |
-| EV-002 | Baseline JSON | tag `v1-baseline`, SHA-256 `d6a660e1152b11fb04bed956447412a526695b90` | comportamento histórico | depende do contrato da suíte |
+| EV-002 | Baseline JSON | tag `v1-baseline`, SHA-256 canônico `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156` | comportamento histórico | depende do contrato da suíte |
 | EV-003 | Diff histórico `app/` | `141ee20..v1-baseline`, diff vazio | preservação da aplicação original | não prova produção real |
 | EV-004 | `evals/reports/pass24-full.json` | working tree atual | validação integrada | execução local/simulada |
 | EV-005 | relatórios `post-inc01`…`post-inc06` | `evals/reports/` | correções por incidente | cobertura da suíte, não universal |

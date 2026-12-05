@@ -14,7 +14,7 @@ arquitetura, incidentes, ADRs, threat model, rastreabilidade, `evals/`,
 - branch: `main`;
 - fork: `https://github.com/igorblopes/desafio-arquitetura-era-ia-2`;
 - baseline: tag `v1-baseline` em `5438a096900ebc79d15015de7b8ab0a02a66b7d3`;
-- SHA-256 da baseline: `d6a660e1152b11fb04bed956447412a526695b90`.
+- SHA-256 canônico da baseline: `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156`.
 
 ## 3. Inventário e consolidação
 

@@ -12,7 +12,7 @@ continuam sendo as fontes primárias de seus próprios fatos.
 - README original: commit `141ee20edac3599722c4b55197f90d4b4a42e0cd`.
 - Candidato analisado: `1778718b650c98f3f6102033a47b88049576a039`.
 - Tag histórica: `v1-baseline` → `5438a096900ebc79d15015de7b8ab0a02a66b7d3`.
-- Baseline SHA-256: `d6a660e1152b11fb04bed956447412a526695b90`.
+- Baseline SHA-256 canônico, calculado sobre o blob Git: `a26c264162ca98bcb54344b47ac6d8dbffb55696709bf034787b4518a82db156`.
 - Fontes locais: `docs/planning`, `docs/architecture`, `docs/incidents`,
   `docs/adr`, `docs/validation`, `app`, `evals`, `otel` e workflow CI.
 
